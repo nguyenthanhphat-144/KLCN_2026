@@ -277,8 +277,8 @@ def create_diagram_anomaly():
 
     modules = [
         (0.03, 0.57, 0.28, 0.34, "Đồ thị tri thức NetworkX\nĐỉnh: Hồ sơ, Tác giả, Lĩnh vực, Tạp chí\nĐo độ trung tâm bậc liên kết và\nđộ lệch chuyên môn lịch sử tác giả", "#f8f8f8", False),
-        (0.36, 0.57, 0.28, 0.34, "Rừng cô lập (Isolation Forest)\n100 cây cô lập, tỷ lệ nhiễu 0.25\nĐo độ sâu đường đi trung bình\nvà chuẩn hóa điểm về đoạn [0, 1]", "#f2f2f2", False),
-        (0.69, 0.57, 0.28, 0.34, "Mạng tự mã hóa PyTorch Autoencoder\nCấu trúc nén: 6 → 16 → 4 → 16 → 6\nTối ưu hàm mất mát MSE (250 chu kỳ)\nphát hiện tương quan phi tuyến bất thường", "#eaeaea", False),
+        (0.36, 0.57, 0.28, 0.34, "Isolation Forest (iForest)\n100 cây cô lập, contamination=0.25\nĐo độ sâu đường đi trung bình\nvà chuẩn hóa điểm về đoạn [0, 1]", "#f2f2f2", False),
+        (0.69, 0.57, 0.28, 0.34, "Deep Autoencoder (PyTorch)\nCấu trúc nén: 6 → 16 → 4 → 16 → 6\nTối ưu hàm mất mát MSE (250 chu kỳ)\nphát hiện tương quan phi tuyến bất thường", "#eaeaea", False),
         (0.03, 0.11, 0.28, 0.34, "Kiểm tra trùng lặp & Quy tắc\nĐộ tương đồng Cosine TF-IDF ≥ 62%\nĐối chiếu tạp chí cảnh báo không uy tín\nvà phát hiện khai lệch lĩnh vực AI", "#f8f8f8", False),
         (0.36, 0.11, 0.28, 0.34, "Hợp nhất điểm rủi ro liên tục\nTổ hợp tuyến tính trọng số:\n35% IF + 35% AE + 30% Quy tắc\nNgưỡng bật cờ cảnh báo ≥ 0.50", "#e6e6e6", True),
         (0.69, 0.11, 0.28, 0.34, "Hàng đợi xét duyệt ưu tiên\nSắp xếp hồ sơ chờ xử lý giảm dần\ntheo điểm rủi ro tổng hợp để cán bộ\nthẩm định trước các hồ sơ nguy cơ cao", "#dcdcdc", True),

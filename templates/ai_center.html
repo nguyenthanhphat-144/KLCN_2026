@@ -320,9 +320,9 @@
                         <th class="ps-3" style="width: 7%;">Hạng</th>
                         <th style="width: 12%;">Mã hồ sơ</th>
                         <th style="width: 34%;">Tiêu đề công trình & Đơn vị chủ trì</th>
-                        <th class="text-end" style="width: 11%;">Điểm rủi ro</th>
-                        <th class="text-end" style="width: 10%;">Điểm cô lập</th>
-                        <th class="text-end" style="width: 10%;">Sai số tái tạo</th>
+                        <th class="text-end" style="width: 11%;">Điểm rủi ro (R)</th>
+                        <th class="text-end" style="width: 11%;">Isolation Forest</th>
+                        <th class="text-end" style="width: 11%;">Autoencoder MSE</th>
                         <th class="text-center" style="width: 10%;">Trạng thái</th>
                         <th class="text-end pe-3"></th>
                     </tr>
@@ -448,7 +448,7 @@
                             {% for am in anomaly_models %}
                             <tr>
                                 <td class="ps-3">
-                                    <div class="fw-semibold">{{ am.name }}</div>
+                                    <div class="fw-semibold">{{ am.name | replace('Mô hình Rừng cô lập', 'Isolation Forest') | replace('Mạng nơ-ron Tự mã hóa', 'Deep Autoencoder') }}</div>
                                     <span class="text-muted" style="font-size: 0.78rem;">{{ am.type }}</span>
                                 </td>
                                 <td class="text-muted">{{ am.criterion }}</td>

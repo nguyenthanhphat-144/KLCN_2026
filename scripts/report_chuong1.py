@@ -171,8 +171,8 @@ def add_chuong_1(doc, helpers):
 
     add_body(doc, "Trong đó E(h(x)) là độ sâu trung bình để cô lập mẫu x qua toàn bộ các cây; c(n) là độ sâu trung bình của cây nhị phân tìm kiếm trên tập n mẫu; hằng số Euler-Mascheroni xấp xỉ 0.5772156649. Khi s(x, n) tiến sát về 1.0, mẫu x có xác suất dị biệt cấu trúc rất cao; khi s(x, n) < 0.5, mẫu được xem là thuộc phân phối bình thường.")
 
-    add_h2(doc, "1.4.3. Mạng nơ-ron Tự mã hóa sâu (Deep Autoencoder trong PyTorch)")
-    add_body(doc, "Nhằm phát hiện các dạng vi phạm phi tuyến tính phức tạp trong các trường định lượng (như số tác giả, số trang, năm công bố, điểm tạp chí, giờ quy đổi), hệ thống xây dựng một Mạng nơ-ron Tự mã hóa sâu (Deep Autoencoder) kế thừa lớp nn.Module của PyTorch. Mạng gồm hai phần:")
+    add_h2(doc, "1.4.3. Mô hình Deep Autoencoder (PyTorch)")
+    add_body(doc, "Nhằm phát hiện các dạng vi phạm phi tuyến tính phức tạp trong các trường định lượng (như số tác giả, số trang, năm công bố, điểm tạp chí, giờ quy đổi), hệ thống xây dựng mô hình Deep Autoencoder kế thừa lớp nn.Module của PyTorch. Mô hình gồm hai phần:")
     add_bullet_1(doc, "Bộ mã hóa (Encoder): Nén vector đặc trưng 6 chiều x thuộc R^6 qua các lớp Fully-Connected [6 -> 16 -> 8] kết hợp hàm kích hoạt ReLU và Batch Normalization, tạo ra biểu diễn tiềm ẩn z thuộc R^8 tại nút thắt (bottleneck).", bold_prefix="Encoder: ")
     add_bullet_1(doc, "Bộ giải mã (Decoder): Tái tạo lại dữ liệu ban đầu từ vector tiềm ẩn qua các lớp [8 -> 16 -> 6] tạo thành vector đầu ra x_hat.", bold_prefix="Decoder: ")
     add_body(doc, "Mạng được huấn luyện để giảm thiểu sai số tái tạo bình phương trung bình (Mean Squared Error - MSE) trên tập các hồ sơ hợp lệ chuẩn hóa:")
@@ -193,7 +193,7 @@ def add_chuong_1(doc, helpers):
 
     t3_headers = ["Thành phần rủi ro", "Mô hình / Nguồn dữ liệu", "Trọng số (%)", "Ý nghĩa trong việc phát hiện vi phạm"]
     t3_data = [
-        ["Điểm bất thường rừng cô lập (s_IF)", "Scikit-learn Isolation Forest (100 cây)", "35%", "Phát hiện dị biệt trong cấu trúc phân bố các trường dữ liệu"],
+        ["Điểm bất thường Isolation Forest (s_IF)", "Scikit-learn Isolation Forest (100 cây)", "35%", "Phát hiện dị biệt trong cấu trúc phân bố các trường dữ liệu"],
         ["Sai số tái tạo đặc trưng (MSE_AE)", "PyTorch Deep Autoencoder (nn.Module)", "35%", "Phát hiện sự bất thường trong tương quan giữa số tác giả, giờ NCKH và loại bài"],
         ["Mức độ vi phạm luật cứng (RuleSeverity)", "Cơ sở tri thức luật chuyên gia (Rule-based)", "30%", "Cảnh báo tạp chí săn mồi, thiếu minh chứng PDF, trùng lặp tên công trình"]
     ]

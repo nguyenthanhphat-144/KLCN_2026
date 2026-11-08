@@ -98,7 +98,7 @@ def add_chuong_2(doc, helpers):
     add_bullet_1(doc, "Cơ chế Vòng lặp phản hồi tích cực (Feedback Loop): khi chuyên viên thẩm định điều chỉnh nhãn phân loại do AI gợi ý, hệ thống tự động ghi nhận mẫu dữ liệu hiệu chỉnh vào kho dữ liệu Active Learning để tái huấn luyện tinh chỉnh mô hình định kỳ.", bold_prefix="Feedback Loop: ")
 
     add_h2(doc, "2.2.6. Phân hệ 6: Phát hiện bất thường đa tầng và Hàng đợi xét duyệt ưu tiên")
-    add_bullet_1(doc, "Tự động kích hoạt chuỗi kiểm tra đa tầng ngay khi hồ sơ được nộp: kiểm tra trùng lặp nội dung (Cosine Similarity), kiểm tra tạp chí săn mồi qua CSDL ISSN, phân tích mạng lưới đồng tác giả (NetworkX), và phát hiện dị biệt tham số qua Rừng cô lập (Isolation Forest) và PyTorch Deep Autoencoder.", bold_prefix="Kiểm tra đa tầng: ")
+    add_bullet_1(doc, "Tự động kích hoạt chuỗi kiểm tra đa tầng ngay khi hồ sơ được nộp: kiểm tra trùng lặp nội dung (Cosine Similarity), kiểm tra tạp chí săn mồi qua CSDL ISSN, phân tích mạng lưới đồng tác giả (NetworkX), và phát hiện dị biệt tham số qua thuật toán Isolation Forest và mô hình PyTorch Deep Autoencoder.", bold_prefix="Kiểm tra đa tầng: ")
     add_bullet_1(doc, "Tính toán Điểm rủi ro tổng hợp (Composite Risk Score từ 0.00 đến 0.99) và xếp hạng hồ sơ trong Hàng đợi xét duyệt ưu tiên (Priority Review Queue), giúp chuyên viên nhận diện ngay các hồ sơ rủi ro cao để ưu tiên thẩm định trước.", bold_prefix="Hàng đợi ưu tiên: ")
 
     # 2.3 ĐẶC TẢ YÊU CẦU PHI CHỨC NĂNG
