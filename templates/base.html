@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Hệ thống Quản lý Hồ sơ Khoa học và Công nghệ{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/bootstrap-icons.css') }}" rel="stylesheet">
     <style>
         :root {
             --primary-navy: #1e3a5f;
@@ -128,67 +128,50 @@
         }
     </style>
     {% block extra_head %}{% endblock %}
+
+<style>
+.auth-shell{max-width:1080px;margin:38px auto;display:grid;grid-template-columns:.85fr 1.15fr;border:1px solid #dce5ef;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 18px 60px #1836580d}
+.auth-intro{background:linear-gradient(150deg,#152e50,#244d75);padding:48px 38px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-intro:after{content:'';position:absolute;width:320px;height:320px;border:1px solid #ffffff16;border-radius:50%;bottom:-190px;left:-60px;box-shadow:0 0 0 55px #ffffff05,0 0 0 110px #ffffff03;pointer-events:none}
+.auth-brand{font-size:13px;letter-spacing:.08em;font-weight:700;display:flex;align-items:center;gap:10px}.auth-brand i{font-size:24px}.auth-intro h2{color:white;font-size:34px;line-height:1.25;font-weight:700;margin:55px 0 18px;max-width:330px}.auth-intro p{color:#d5e1ef;line-height:1.8;font-size:14px}.auth-features{list-style:none;padding:0;margin:30px 0 40px}.auth-features li{display:flex;gap:12px;align-items:center;margin:19px 0;font-size:14px}.auth-features i{color:#99c9e9}.auth-caption{font-size:12px;color:#bdcfe1;position:relative;z-index:1}.auth-panel{padding:42px 44px}.auth-eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;color:#607d99;text-transform:uppercase}.auth-panel h1{font-size:28px;font-weight:700;color:#193755;margin:10px 0}.auth-subtitle{font-size:14px;color:#718195;line-height:1.65;margin-bottom:28px}.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.auth-field{margin-bottom:19px;min-width:0}.auth-field label{font-size:13px;font-weight:600;margin-bottom:8px;color:#263c54}.auth-field .form-control{font-size:14px;min-height:47px;border-radius:10px;border-color:#d9e2ed;background:#fbfcfe}.auth-field .form-control:focus{background:#fff;border-color:#7698bc;box-shadow:0 0 0 3px #244d7512}.auth-field .input-group{flex-wrap:nowrap}.auth-field .input-group input{border-radius:10px 0 0 10px}.auth-field .input-group button{border-color:#d9e2ed;border-left:0;border-radius:0 10px 10px 0;background:#fbfcfe;color:#506b87;min-width:46px}.auth-field .input-group button:hover{background:#edf3fa;color:#173957}.auth-submit{display:block;width:100%;padding:13px 18px;background:#203f63;border:1px solid #203f63;border-radius:10px;color:#fff;font-size:14px;font-weight:600;transition:background .15s}.auth-submit:hover{background:#142f4f;color:#fff}.auth-submit:focus-visible{outline:3px solid #86b5e4;outline-offset:3px}.auth-switch{text-align:center;font-size:13px;color:#738195;margin:23px 0 0}.auth-switch a{color:#214c77;font-weight:600;text-decoration:none}.auth-demo{margin-top:25px;padding-top:20px;border-top:1px solid #e8edf4;font-size:12px;color:#748397}.auth-demo summary{cursor:pointer}.auth-demo button{width:100%;text-align:left;background:#f5f8fc;border:1px solid #e2e9f2;border-radius:8px;padding:10px 12px;margin-top:8px;color:#355271;font-size:12px}.auth-demo button:hover{background:#eaf1f9}.auth-rules{padding:12px 14px;border:1px solid #e5ebf3;border-radius:10px;background:#f7f9fc;margin:-5px 0 18px;font-size:12px;color:#708196}.auth-rule-list{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:7px}.auth-rule-list span:before{content:'○';margin-right:5px}.auth-rule-list span.met{color:#168056}.auth-rule-list span.met:before{content:'✓'}.auth-match{font-size:12px;min-height:18px;margin-top:5px}.auth-back{display:inline-block;font-size:13px;color:#55708b;text-decoration:none;margin-top:20px}.auth-change{max-width:900px}.auth-change .auth-intro h2{font-size:30px;margin-top:35px}.auth-field .form-text{font-size:12px}
+@media(max-width:767px){.auth-shell{grid-template-columns:1fr;margin:15px auto;border-radius:18px}.auth-intro{padding:25px}.auth-intro h2{font-size:24px;margin:20px 0 8px;max-width:none}.auth-features,.auth-caption{display:none}.auth-intro p{margin-bottom:0}.auth-panel{padding:28px 24px}.auth-panel h1{font-size:25px}.auth-grid{grid-template-columns:1fr;gap:0}}
+@media(prefers-reduced-motion:reduce){.auth-submit{transition:none}}
+</style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
 </head>
 
-<body>
-    {% if current_user.id %}
-    <nav class="navbar navbar-expand-xl navbar-dark navbar-academic sticky-top">
-        <div class="container-fluid px-3 px-lg-4">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('dashboard') }}">
-                <i class="bi bi-journal-bookmark"></i>
-                <span>Quản lý KH&CN</span>
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
-                            Tổng quan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'hoso_list' %}active{% endif %}" href="{{ url_for('hoso_list') }}">
-                            Hồ sơ KH&CN
-                            {% if current_user.vai_tro == 'TacGia' and pending_corrections and pending_corrections > 0 %}
-                            <span class="badge bg-warning text-dark ms-1">{{ pending_corrections }}</span>
-                            {% elif current_user.vai_tro in ['CanBo', 'Admin'] and pending_reviews and pending_reviews > 0 %}
-                            <span class="badge bg-danger ms-1">{{ pending_reviews }}</span>
-                            {% endif %}
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'hoso_create' %}active{% endif %}" href="{{ url_for('hoso_create') }}">
-                            Khai báo mới
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'ai_center' %}active{% endif %}" href="{{ url_for('ai_center') }}">
-                            Phân tích & Kiểm định
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'catalog_management' %}active{% endif %}" href="{{ url_for('catalog_management') }}">
-                            Danh mục
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'account_profile' %}active{% endif %}"
-                           href="{{ url_for('account_profile') }}">
-                            <i class="bi bi-person-circle me-1"></i>Tài khoản
-                        </a>
-                    </li>
-                    {% if current_user.vai_tro == 'Admin' %}
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'user_management' %}active{% endif %}" href="{{ url_for('user_management') }}">
-                            Người dùng
-                        </a>
-                    </li>
-                    {% endif %}
-                </ul>
+<body class="{% if current_user.id %}workspace-app{% else %}auth-app{% endif %}"
+      data-page="{{ request.endpoint }}">    {% if current_user.id %}
 
-                <div class="d-flex align-items-center gap-2">
+    {% set page_titles = {'dashboard':'Tổng quan', 'hoso_list':'Hồ sơ KH&CN', 'hoso_create':'Khai báo hồ sơ', 'hoso_edit':'Chỉnh sửa hồ sơ', 'hoso_detail':'Chi tiết hồ sơ', 'ai_center':'Phân tích & kiểm định', 'catalog_management':'Danh mục', 'account_profile':'Tài khoản', 'user_management':'Người dùng', 'notifications':'Thông báo', 'change_password':'Đổi mật khẩu'} %}
+    <a class="ui-skip" href="#workspaceMain">Đến nội dung chính</a>
+    <button class="ui-sidebar-backdrop" type="button" aria-label="Đóng menu" tabindex="-1" hidden></button>
+    <aside class="ui-sidebar" id="workspaceSidebar" aria-label="Điều hướng chính">
+        <a class="ui-brand" href="{{ url_for('dashboard') }}"><span class="ui-brand-mark"><i class="bi bi-journal-bookmark-fill"></i></span><span>HUIT <strong>Research</strong><small>QUẢN LÝ KHOA HỌC & CÔNG NGHỆ</small></span></a>
+        <div class="ui-nav-caption">KHÔNG GIAN LÀM VIỆC</div>
+        <nav class="ui-navigation">
+        {% for endpoint, label, icon in [('dashboard','Tổng quan','grid-1x2'),('hoso_list','Hồ sơ KH&CN','folder2-open'),('hoso_create','Khai báo mới','file-earmark-plus'),('ai_center','Phân tích & kiểm định','bar-chart-line'),('catalog_management','Danh mục','collection')] %}
+            <a class="ui-nav-link {% if request.endpoint == endpoint or (endpoint == 'hoso_list' and request.endpoint in ['hoso_detail','hoso_edit']) %}active{% endif %}" href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
+                <i class="bi bi-{{ icon }}"></i><span>{{ label }}</span>
+                {% if endpoint == 'hoso_list' %}
+                    {% if current_user.vai_tro in ['Admin','CanBo'] and pending_reviews %}<span class="ui-nav-count">{{ pending_reviews }}</span>{% elif current_user.vai_tro == 'TacGia' and pending_corrections %}<span class="ui-nav-count">{{ pending_corrections }}</span>{% endif %}
+                {% endif %}
+            </a>
+        {% endfor %}
+        </nav>
+        <div class="ui-nav-caption mt-4">CÁ NHÂN & QUẢN TRỊ</div>
+        <nav class="ui-navigation">
+            <a class="ui-nav-link {% if request.endpoint in ['account_profile','change_password'] %}active{% endif %}" href="{{ url_for('account_profile') }}"><i class="bi bi-person-circle"></i><span>Tài khoản</span></a>
+            <a class="ui-nav-link {% if request.endpoint == 'notifications' %}active{% endif %}" href="{{ url_for('notifications') }}"><i class="bi bi-bell"></i><span>Thông báo</span>{% if notification_unread %}<span class="ui-nav-count">{{ notification_unread }}</span>{% endif %}</a>
+            {% if current_user.vai_tro == 'Admin' %}<a class="ui-nav-link {% if request.endpoint == 'user_management' %}active{% endif %}" href="{{ url_for('user_management') }}"><i class="bi bi-people"></i><span>Người dùng</span></a>{% endif %}
+        </nav>
+        <div class="ui-sidebar-bottom"><div class="ui-university"><i class="bi bi-building"></i><span>Đại học Công Thương<small>TP. Hồ Chí Minh</small></span></div><a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</a></div>
+    </aside>
+    <header class="ui-topbar">
+        <div class="d-flex align-items-center gap-3 min-w-0"><button class="btn ui-menu-toggle" type="button" aria-controls="workspaceSidebar" aria-expanded="false" aria-label="Mở menu"><i class="bi bi-list"></i></button><div class="ui-breadcrumb"><span>Không gian làm việc</span><i class="bi bi-chevron-right"></i><strong>{{ page_titles.get(request.endpoint, 'Quản lý KH&CN') }}</strong></div></div>
+        <div class="d-flex align-items-center gap-3">
+            <a href="{{ url_for('notifications') }}" class="ui-notification" aria-label="Thông báo: {{ notification_unread }} chưa đọc"><i class="bi bi-bell"></i>{% if notification_unread %}<span>{{ '99+' if notification_unread > 99 else notification_unread }}</span>{% endif %}</a>
                     <div class="dropdown">
                         {% set display_user_name = (current_user.ho_ten or '')
                             | replace('PGS.TS. Trần Quốc Bảo (Admin)', 'Nguyễn Thành Phát')
@@ -229,15 +212,13 @@
                                 </a>
                             </li>
                         </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </nav>
+</div></div>
+    </header>
+
     {% endif %}
 
-    <main class="container-fluid px-3 px-lg-4 py-3">
-        {% if current_user.vai_tro == 'TacGia' and pending_corrections and pending_corrections > 0 %}
+    <main id="workspaceMain" class="container-fluid px-3 px-lg-4 py-3">
+        {% if request.endpoint == 'dashboard' and current_user.vai_tro == 'TacGia' and pending_corrections and pending_corrections > 0 %}
         <div class="alert alert-warning alert-dismissible fade show d-flex flex-wrap align-items-center justify-content-between py-2 px-3 mb-3 small" role="alert">
             <div>
                 <i class="bi bi-exclamation-circle me-1"></i>
@@ -250,7 +231,7 @@
                 <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
             </div>
         </div>
-        {% elif current_user.vai_tro in ['CanBo', 'Admin'] and pending_reviews and pending_reviews > 0 %}
+        {% elif request.endpoint == 'dashboard' and current_user.vai_tro in ['CanBo', 'Admin'] and pending_reviews and pending_reviews > 0 %}
         <div class="alert alert-secondary alert-dismissible fade show d-flex flex-wrap align-items-center justify-content-between py-2 px-3 mb-3 small" role="alert">
             <div>
                 <i class="bi bi-inbox me-1"></i>
@@ -286,7 +267,7 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
     {% block extra_scripts %}{% endblock %}
     <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -314,7 +295,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "btn btn-outline-secondary";
-        button.textContent = "Hiện";
+        button.innerHTML = '<i class="bi bi-eye" aria-hidden="true"></i>';
         button.setAttribute("aria-controls", input.id);
         button.setAttribute("aria-label", "Hiện mật khẩu");
         button.setAttribute("aria-pressed", "false");
@@ -323,7 +304,9 @@ document.addEventListener("DOMContentLoaded", function () {
             const showPassword = input.type === "password";
 
             input.type = showPassword ? "text" : "password";
-            button.textContent = showPassword ? "Ẩn" : "Hiện";
+            button.innerHTML = showPassword
+                ? '<i class="bi bi-eye-slash" aria-hidden="true"></i>'
+                : '<i class="bi bi-eye" aria-hidden="true"></i>';
             button.setAttribute(
                 "aria-label",
                 showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
@@ -335,5 +318,44 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('[data-auth-password-form]');
+    if (!form) return;
+    const password = form.querySelector('[data-new-password]');
+    const confirm = form.querySelector('[data-confirm-password]');
+    const message = form.querySelector('[data-password-match]');
+    const tests = {
+        length: value => Array.from(value).length >= 8,
+        upper: value => /\p{Lu}/u.test(value),
+        lower: value => /\p{Ll}/u.test(value),
+        digit: value => /\p{Nd}/u.test(value),
+        special: value => /[^\p{L}\p{N}\s]/u.test(value)
+    };
+    function validate() {
+        const results = Object.entries(tests).map(([key, test]) => {
+            const valid = test(password.value);
+            form.querySelector('[data-rule="' + key + '"]').classList.toggle('met', valid);
+            return valid;
+        });
+        password.setCustomValidity(password.value && !results.every(Boolean)
+            ? 'Mật khẩu cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.' : '');
+        const mismatch = confirm.value && password.value !== confirm.value;
+        confirm.setCustomValidity(mismatch ? 'Mật khẩu xác nhận chưa khớp.' : '');
+        message.textContent = confirm.value ? (mismatch ? 'Mật khẩu xác nhận chưa khớp.' : 'Mật khẩu xác nhận đã khớp.') : '';
+        message.className = 'auth-match ' + (mismatch ? 'text-danger' : 'text-success');
+    }
+    password.addEventListener('input', validate);
+    confirm.addEventListener('input', validate);
+    form.addEventListener('submit', function(event) {
+        validate();
+        if (!form.checkValidity()) { event.preventDefault(); form.reportValidity(); }
+    });
+    validate();
+});
+</script>
+
+<script src="{{ url_for('static', filename='js/workspace.js') }}"></script>
 </body>
 </html>

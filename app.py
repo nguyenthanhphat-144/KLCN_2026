@@ -4,10 +4,12 @@
 """
 import re
 import os
+import sys
+import secrets
 import json
 import math
 from functools import wraps
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from flask import (
     Flask, render_template, request, redirect, url_for,
     session, flash, jsonify, send_file, abort
@@ -319,6 +321,10 @@ def register():
                     "",
                     1,
                 ),
+            )
+            notify_staff(
+                conn, ("Admin",), "new_account",
+                f"Có tài khoản mới đăng ký: {ho_ten} ({email}). Đơn vị: {don_vi}.",
             )
             conn.commit()
 
@@ -767,7 +773,7 @@ def hoso_create():
             ma_ho_so = f"HS-2026-{next_num:04d}"
 
         # Xử lý tệp đính kèm
-        file_name_saved = "MinhChung_MacDinh.pdf"
+        file_name_saved = None
         uploaded_file = request.files.get("fileDinhKem")
         if uploaded_file and uploaded_file.filename:
             if allowed_file(uploaded_file.filename):
@@ -807,6 +813,11 @@ def hoso_create():
             VALUES (?, ?, ?, ?, ?)
         """, (ma_ho_so, session["user_id"], "Khởi tạo mới", "Chờ xét duyệt", "Tác giả khai báo và nộp mới hồ sơ KH&CN lên hệ thống."))
 
+        notify_staff(
+            conn, ("Admin", "CanBo"), "new_submission",
+            f"Có hồ sơ mới {ma_ho_so}: {tieu_de}. Người nộp: {session.get('ho_ten', '')}. Trạng thái: Chờ xét duyệt.",
+            ma_ho_so,
+        )
         conn.commit()
         # Cập nhật đồ thị NetworkX & Phát hiện bất thường Isolation Forest
         ai_engine.build_networkx_graph_and_detect_anomalies(conn)
@@ -887,7 +898,7 @@ def hoso_edit(ma_ho_so):
         chi_muc_tap_chi = request.form.get("chiMucTapChi", "").strip() or None
         san_pham_du_kien = request.form.get("sanPhamDuKien", "").strip() or None
 
-        file_name_saved = hoso["fileDinhKem"]
+        file_name_saved = real_attachment_name(hoso["fileDinhKem"])
         uploaded_file = request.files.get("fileDinhKem")
         if uploaded_file and uploaded_file.filename and allowed_file(uploaded_file.filename):
             safe_name = secure_filename(uploaded_file.filename)
@@ -929,6 +940,24 @@ def hoso_edit(ma_ho_so):
             chi_muc_tap_chi, san_pham_du_kien,
             ma_ho_so
         ))
+
+        # Báo cho Admin/Cán bộ khi chính người nộp bổ sung và gửi lại hồ sơ.
+        if (
+            hoso["trangThai"] == "Yêu cầu bổ sung"
+            and hoso["maNguoiNop"] == session["user_id"]
+        ):
+            notify_staff(
+                conn,
+                ("Admin", "CanBo"),
+                "new_submission",
+                (
+                    f"Hồ sơ {ma_ho_so} đã được bổ sung và nộp lại. "
+                    f"Tên công trình: {tieu_de}. "
+                    f"Người nộp: {session.get('ho_ten', '')}. "
+                    "Trạng thái: Chờ xét duyệt."
+                ),
+                ma_ho_so,
+            )
 
         conn.commit()
         ai_engine.build_networkx_graph_and_detect_anomalies(conn)
@@ -1034,6 +1063,10 @@ def hoso_detail(ma_ho_so):
         return redirect(url_for("hoso_list"))
 
     hoso = dict(row)
+    hoso["fileDinhKem"] = real_attachment_name(hoso.get("fileDinhKem"))
+    hoso["attachment_exists"] = attachment_path(hoso["fileDinhKem"]) is not None
+    hoso["attachment_is_pdf"] = bool(hoso["fileDinhKem"] and hoso["fileDinhKem"].lower().endswith(".pdf"))
+
     try:
         raw_cb = json.loads(hoso.get("chiTietCanhBao") or "{}")
         if isinstance(raw_cb, dict):
@@ -1062,6 +1095,10 @@ def hoso_detail(ma_ho_so):
             INSERT INTO LichSuXetDuyet (maHoSo, maCanBo, trangThaiCu, trangThaiMoi, yKienDanhGia)
             VALUES (?, ?, ?, ?, ?)
         """, (ma_ho_so, session["user_id"], "Chờ xét duyệt", "Đang xét duyệt", "Cán bộ xét duyệt mở hồ sơ tiếp nhận thẩm định tính hợp lệ (hệ thống tự động chuyển trạng thái)."))
+        create_status_notification(
+            conn, ma_ho_so, "Chờ xét duyệt", "Đang xét duyệt",
+            "Hồ sơ đã được cán bộ tiếp nhận để thẩm định.",
+        )
         conn.commit()
         hoso["trangThai"] = "Đang xét duyệt"
 
@@ -1134,7 +1171,7 @@ def hoso_review_action(ma_ho_so):
 
     conn = get_db_connection()
     cur = conn.cursor()
-    hoso = cur.execute("SELECT trangThai FROM HoSoKHCN WHERE maHoSo = ?", (ma_ho_so,)).fetchone()
+    hoso = cur.execute("SELECT trangThai FROM HoSoKHCN WHERE maHoSo = ? AND isDeleted = 0", (ma_ho_so,)).fetchone()
     if not hoso:
         conn.close()
         flash("Hồ sơ không tồn tại.", "danger")
@@ -1152,6 +1189,7 @@ def hoso_review_action(ma_ho_so):
         VALUES (?, ?, ?, ?, ?)
     """, (ma_ho_so, session["user_id"], trang_thai_cu, trang_thai_moi, y_kien))
 
+    create_status_notification(conn, ma_ho_so, trang_thai_cu, trang_thai_moi, y_kien)
     conn.commit()
     conn.close()
 
@@ -1606,8 +1644,13 @@ def hoso_import_excel():
     try:
         import subprocess
         res = subprocess.run(
-            [sys.executable, os.path.join(BASE_DIR, "scripts", "import_mau_nhap_lieu.py")],
-            capture_output=True, text=True, encoding="utf-8"
+            [
+                sys.executable,
+                os.path.join(BASE_DIR, "scripts", "import_mau_nhap_lieu.py"),
+                target_path,
+            ],
+            cwd=BASE_DIR,
+            capture_output=True, text=True, encoding="utf-8", errors="replace"
         )
         if res.returncode == 0:
             flash("Đã nạp thành công toàn bộ danh sách hồ sơ từ Excel! Mô hình VinAI PhoBERT đã tự động điền lĩnh vực nghiên cứu cho các đề tài bị khuyết và hoàn tất quét bất thường đa tầng.", "success")
@@ -2069,6 +2112,207 @@ def account_profile():
 
     finally:
         conn.close()
+
+
+def notify_staff(conn, roles, kind, text, ma_ho_so=""):
+    """Thông báo tới các tài khoản đang hoạt động thuộc vai trò nhận."""
+    placeholders = ", ".join("?" for _ in roles)
+    recipients = conn.execute(
+        f"SELECT maNguoiDung FROM NguoiDung WHERE trangThai = 1 AND vaiTro IN ({placeholders})",
+        tuple(roles),
+    ).fetchall()
+    created_at = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M:%S")
+    for recipient in recipients:
+        conn.execute(
+            """INSERT INTO ThongBao (maNguoiNhan, maHoSo, noiDung, ngayTao, loaiThongBao)
+               VALUES (?, ?, ?, ?, ?)""",
+            (recipient["maNguoiDung"], ma_ho_so, text, created_at, kind),
+        )
+
+def create_status_notification(conn, ma_ho_so, old_status, new_status, opinion=""):
+    """Ghi thông báo trong cùng transaction với cập nhật hồ sơ."""
+    if old_status == new_status:
+        return
+    record = conn.execute(
+        "SELECT maNguoiNop, tieuDe FROM HoSoKHCN WHERE maHoSo = ? AND isDeleted = 0",
+        (ma_ho_so,),
+    ).fetchone()
+    if record is None:
+        return
+    labels = {"Đã duyệt": "đã được phê duyệt", "Từ chối": "bị từ chối",
+              "Yêu cầu bổ sung": "cần bổ sung thông tin", "Đang xét duyệt": "đang được xét duyệt",
+              "Chờ xét duyệt": "đang chờ xét duyệt"}
+    text = f"Hồ sơ {ma_ho_so} — {record['tieuDe']}: {labels.get(new_status, new_status)}."
+    if opinion:
+        text += f"\nÝ kiến xét duyệt: {opinion}"
+    conn.execute(
+        "INSERT INTO ThongBao (maNguoiNhan, maHoSo, noiDung, ngayTao) VALUES (?, ?, ?, ?)",
+        (record["maNguoiNop"], ma_ho_so, text, datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M:%S")),
+    )
+
+
+@app.context_processor
+def inject_notifications():
+    if "user_id" not in session:
+        return {"notification_unread": 0}
+    if "notification_csrf" not in session:
+        session["notification_csrf"] = secrets.token_urlsafe(32)
+    conn = get_db_connection()
+    try:
+        row = conn.execute(
+            "SELECT COUNT(*) AS total FROM ThongBao WHERE maNguoiNhan = ? AND daDoc = 0",
+            (session["user_id"],),
+        ).fetchone()
+        return {"notification_unread": row["total"]}
+    finally:
+        conn.close()
+
+
+def check_notification_csrf():
+    expected = session.get("notification_csrf", "")
+    supplied = request.form.get("csrf_token", "")
+    if not expected or not secrets.compare_digest(expected, supplied):
+        abort(400)
+
+
+@app.route("/thong-bao")
+@login_required
+def notifications():
+    page = max(1, request.args.get("page", 1, type=int))
+    conn = get_db_connection()
+    try:
+        total = conn.execute(
+            "SELECT COUNT(*) AS total FROM ThongBao WHERE maNguoiNhan = ?",
+            (session["user_id"],),
+        ).fetchone()["total"]
+        pages = max(1, math.ceil(total / 20))
+        page = min(page, pages)
+        rows = conn.execute(
+            """SELECT n.*, h.isDeleted AS hoSoDaXoa
+               FROM ThongBao n LEFT JOIN HoSoKHCN h ON n.maHoSo = h.maHoSo
+               WHERE n.maNguoiNhan = ?
+               ORDER BY n.maThongBao DESC LIMIT ? OFFSET ?""",
+            (session["user_id"], 20, (page - 1) * 20),
+        ).fetchall()
+        return render_template("notifications.html", notifications=[dict(r) for r in rows], page=page, pages=pages)
+    finally:
+        conn.close()
+
+
+@app.route("/thong-bao/<int:notification_id>/mo", methods=["POST"])
+@login_required
+def open_notification(notification_id):
+    check_notification_csrf()
+    conn = get_db_connection()
+    try:
+        row = conn.execute(
+            "SELECT maHoSo, loaiThongBao FROM ThongBao WHERE maThongBao = ? AND maNguoiNhan = ?",
+            (notification_id, session["user_id"]),
+        ).fetchone()
+        if row is None:
+            abort(404)
+        kind = row["loaiThongBao"]
+        role = session.get("vai_tro")
+        if kind == "new_account" and role != "Admin":
+            abort(403)
+        if kind == "new_submission" and role not in ("Admin", "CanBo"):
+            abort(403)
+        conn.execute(
+            "UPDATE ThongBao SET daDoc = 1 WHERE maThongBao = ? AND maNguoiNhan = ?",
+            (notification_id, session["user_id"]),
+        )
+        conn.commit()
+        if kind == "new_account":
+            return redirect(url_for("user_management"))
+        if kind == "new_submission":
+            record = conn.execute(
+                "SELECT maHoSo FROM HoSoKHCN WHERE maHoSo = ? AND isDeleted = 0",
+                (row["maHoSo"],),
+            ).fetchone()
+        else:
+            record = conn.execute(
+                "SELECT maHoSo FROM HoSoKHCN WHERE maHoSo = ? AND maNguoiNop = ? AND isDeleted = 0",
+                (row["maHoSo"], session["user_id"]),
+            ).fetchone()
+        if record is None:
+            flash("Hồ sơ không còn khả dụng.", "warning")
+            return redirect(url_for("notifications"))
+        return redirect(url_for("hoso_detail", ma_ho_so=row["maHoSo"]))
+    finally:
+        conn.close()
+
+
+@app.route("/thong-bao/doc-tat-ca", methods=["POST"])
+@login_required
+def read_all_notifications():
+    check_notification_csrf()
+    conn = get_db_connection()
+    try:
+        conn.execute("UPDATE ThongBao SET daDoc = 1 WHERE maNguoiNhan = ? AND daDoc = 0", (session["user_id"],))
+        conn.commit()
+    finally:
+        conn.close()
+    return redirect(url_for("notifications"))
+
+
+def real_attachment_name(value):
+    """Tên mặc định trong dữ liệu cũ không phải một minh chứng thật."""
+    value = (value or "").strip()
+    if not value or value.casefold() == "minhchung_macdinh.pdf":
+        return None
+    return value
+
+
+def attachment_path(filename):
+    """Chỉ cho phép file nằm trực tiếp trong uploads, kể cả khi có symlink."""
+    if not filename or "/" in filename or "\\" in filename or ":" in filename:
+        return None
+    folder = os.path.realpath(app.config["UPLOAD_FOLDER"])
+    path = os.path.realpath(os.path.join(folder, filename))
+    if os.path.dirname(path) != folder or not os.path.isfile(path):
+        return None
+    return path
+
+
+@app.route("/hoso/<ma_ho_so>/tep-dinh-kem")
+@login_required
+def hoso_attachment(ma_ho_so):
+    conn = get_db_connection()
+    try:
+        row = conn.execute(
+            "SELECT maNguoiNop, fileDinhKem FROM HoSoKHCN WHERE maHoSo = ? AND isDeleted = 0",
+            (ma_ho_so,),
+        ).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        abort(404)
+    if session.get("vai_tro") not in ("Admin", "CanBo") and row["maNguoiNop"] != session["user_id"]:
+        abort(403)
+    filename = real_attachment_name(row["fileDinhKem"])
+    path = attachment_path(filename)
+    if path is None:
+        abort(404)
+    download = request.args.get("download") == "1"
+    is_pdf = filename.lower().endswith(".pdf")
+    if not download and not is_pdf:
+        abort(415)
+    if is_pdf:
+        with open(path, "rb") as stream:
+            if b"%PDF-" not in stream.read(1024):
+                abort(415)
+    response = send_file(
+        path,
+        mimetype="application/pdf" if is_pdf else "application/octet-stream",
+        as_attachment=download,
+        download_name=filename,
+        conditional=True,
+        max_age=0,
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
 if __name__ == "__main__":
     init_db()
     app.run(host="127.0.0.1", port=5000, debug=False)
