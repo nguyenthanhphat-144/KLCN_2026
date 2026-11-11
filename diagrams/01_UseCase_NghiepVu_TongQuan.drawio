@@ -30,10 +30,10 @@
         </mxCell>
 
         <!-- Sub-group: Nhóm Nghiệp vụ Tác giả / Giảng viên -->
-        <mxCell id="grp_author" value="Nhóm Nghiệp vụ Khai báo &amp; Quản lý Hồ sơ (Bài báo KH &amp; Đề tài NCKH)" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 5;fillColor=#FFFFFF;strokeColor=#000000;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#000000;spacingTop=5;" vertex="1" parent="sys_boundary">
+        <mxCell id="grp_author" value="Nhóm Nghiệp vụ Khai báo &amp; Quản lý Hồ sơ (Bài báo KH, Đề tài NCKH &amp; Sáng chế - 13 Trường Chuẩn)" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 5;fillColor=#FFFFFF;strokeColor=#000000;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#000000;spacingTop=5;" vertex="1" parent="sys_boundary">
           <mxGeometry x="40" y="180" width="760" height="190" as="geometry" />
         </mxCell>
-        <mxCell id="uc_submit" value="UC04: Khai báo &amp; Nộp hồ sơ&#xa;(Form động Bài báo / Đề tài)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;" vertex="1" parent="sys_boundary">
+        <mxCell id="uc_submit" value="UC04: Khai báo &amp; Nộp hồ sơ&#xa;(Form động 3 nhóm &amp; Live AI)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;" vertex="1" parent="sys_boundary">
           <mxGeometry x="65" y="215" width="205" height="65" as="geometry" />
         </mxCell>
         <mxCell id="uc_edit" value="UC05: Chỉnh sửa / Bổ sung hồ sơ&#xa;(Chờ xét duyệt &amp; Yêu cầu bổ sung)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;" vertex="1" parent="sys_boundary">
@@ -50,10 +50,10 @@
         <mxCell id="grp_review" value="Nhóm Nghiệp vụ Phân loại Tự động AI, Cảnh báo Bất thường &amp; Kiểm tra Tính Hợp lệ" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;dashPattern=5 5;fillColor=#FFFFFF;strokeColor=#000000;verticalAlign=top;fontStyle=1;fontSize=12;fontColor=#000000;spacingTop=5;" vertex="1" parent="sys_boundary">
           <mxGeometry x="40" y="390" width="760" height="240" as="geometry" />
         </mxCell>
-        <mxCell id="uc_classify" value="UC08: Dự đoán nhãn lĩnh vực&#xa;tự động &amp; Độ tin cậy (%)&#xa;(TF-IDF+SVM / PhoBERT)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;" vertex="1" parent="sys_boundary">
+        <mxCell id="uc_classify" value="UC08: Phân loại đa nhiệm tự động&#xa;(6 Lĩnh vực &amp; 3 Nhóm loại CT)&#xa;(PhoBERT chính &amp; SVM đối chứng)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="sys_boundary">
           <mxGeometry x="530" y="425" width="235" height="75" as="geometry" />
         </mxCell>
-        <mxCell id="uc_anomaly" value="UC09: Phát hiện &amp; Cảnh báo&#xa;hồ sơ bất thường&#xa;(NetworkX + Isolation Forest)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;" vertex="1" parent="sys_boundary">
+        <mxCell id="uc_anomaly" value="UC09: Phát hiện bất thường đa tầng&#xa;(NetworkX + IF + Autoencoder)&#xa;&amp; Hàng đợi xét duyệt ưu tiên" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="sys_boundary">
           <mxGeometry x="530" y="530" width="235" height="75" as="geometry" />
         </mxCell>
         <mxCell id="uc_review" value="UC10: Kiểm tra tính hợp lệ &amp; Thẩm định&#xa;(Đã duyệt / Từ chối / Yêu cầu bổ sung)&#xa;&amp; Tự động chuyển Đang xét duyệt (1c)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;" vertex="1" parent="sys_boundary">
@@ -70,7 +70,7 @@
         <mxCell id="uc_report" value="UC12: Xem Dashboard thống kê riêng biệt&#xa;(Bài báo &amp; Đề tài) &amp; Xuất báo cáo" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=12;fontColor=#000000;" vertex="1" parent="sys_boundary">
           <mxGeometry x="65" y="695" width="225" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="uc_catalog" value="UC13: Quản lý danh mục chuẩn hóa&#xa;(Lĩnh vực, Loại CT, Tạp chí, Chỉ mục)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;fontColor=#000000;" vertex="1" parent="sys_boundary">
+        <mxCell id="uc_catalog" value="UC13: Quản lý 4 danh mục chuẩn hóa&#xa;(Lĩnh vực, Loại CT, Tạp chí, Tác giả)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontColor=#000000;" vertex="1" parent="sys_boundary">
           <mxGeometry x="315" y="695" width="225" height="70" as="geometry" />
         </mxCell>
         <mxCell id="uc_rbac" value="UC14: Quản lý tài khoản,&#xa;Phân quyền RBAC &amp; Dữ liệu AI" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=12;fontColor=#000000;" vertex="1" parent="sys_boundary">

@@ -43,9 +43,9 @@ def add_closing_sections(doc, helpers):
 
     add_bullet_1(doc, "Chuẩn hóa thành công bộ dữ liệu thực nghiệm gồm 240 hồ sơ KH&CN thực tế tại HUIT trên bộ 13 trường dữ liệu chuẩn mực dùng chung. Huấn luyện tinh chỉnh thành công mô hình học sâu VinAI PhoBERT phân loại đa nhiệm, đạt Macro F1-score 89.92% (vượt trội +7.66% so với mô hình TF-IDF + LinearSVC và vượt +15.98% so với phân loại thủ công của con người) và đạt độ chính xác 100% trong phân loại nhóm loại công trình.", bold_prefix="Về mặt mô hình AI: ")
 
-    add_bullet_1(doc, "Thiết kế và cài đặt thành công kiến trúc phát hiện bất thường đa tầng kết hợp Đồ thị tri thức (NetworkX), Rừng cô lập (Isolation Forest) và Mạng nơ-ron Tự mã hóa sâu (Deep Autoencoder trong PyTorch). Xây dựng công thức tính Điểm rủi ro tổng hợp (Composite Risk Score) đạt tỷ lệ phát hiện các trường hợp sai phạm thực nghiệm lên tới 95.0%.", bold_prefix="Về mặt phát hiện rủi ro: ")
+    add_bullet_1(doc, "Thiết kế và cài đặt thành công kiến trúc phát hiện bất thường đa tầng kết hợp Đồ thị tri thức (NetworkX), thuật toán Isolation Forest và mô hình Deep Autoencoder (PyTorch). Xây dựng công thức tính Điểm rủi ro tổng hợp (Composite Risk Score) sắp xếp Hàng đợi xét duyệt ưu tiên, đạt tỷ lệ phát hiện các trường hợp sai phạm thực nghiệm lên tới 95.0%.", bold_prefix="Về mặt phát hiện rủi ro: ")
 
-    add_bullet_1(doc, "Đảm bảo giao diện người dùng thuần Việt 100%, thiết kế theo công thái học hiện đại Bootstrap 5, tích hợp tính năng Live AI Preview phản hồi thời gian thực chỉ sau 350ms, đáp ứng các tiêu chuẩn khắt khe về an toàn bảo mật phân quyền RBAC và đạt điểm số hài lòng người dùng SUS 86.5/100.", bold_prefix="Về mặt trải nghiệm người dùng: ")
+    add_bullet_1(doc, "Đảm bảo giao diện không gian làm việc học thuật thuần Việt 100%, đóng gói ngoại tuyến Bootstrap 5, tích hợp Live AI Preview phản hồi sau 350ms, hệ thống thông báo thời gian thực, trình xem minh chứng PDF bảo mật RBAC, vượt qua 100% (7/7) kịch bản kiểm thử tự động và đạt điểm số hài lòng người dùng SUS 86.5/100.", bold_prefix="Về mặt trải nghiệm & kiểm thử: ")
 
     add_h1(doc, "2. ĐÁNH GIÁ MỨC ĐỘ HOÀN THIỆN CỦA ĐỀ TÀI")
     add_body(doc, "Đối chiếu với đề cương chi tiết được Khoa Công nghệ Thông tin - Trường Đại học Công Thương TP. Hồ Chí Minh phê duyệt, đề tài đã hoàn thành xuất sắc mọi nội dung và yêu cầu kỹ thuật cam kết:")
@@ -85,9 +85,12 @@ def add_closing_sections(doc, helpers):
         "[13] A. A. Hagberg, D. A. Schult, and P. J. Swart, \"Exploring network structure, dynamics, and function using NetworkX,\" in Proceedings of the 7th Python in Science Conference (SciPy 2008), pp. 11–15, Pasadena, CA, 2008.",
         "[14] J. Beall, \"Predatory publishers are corrupting open access,\" Nature, vol. 489, no. 7415, pp. 179–179, 2012.",
         "[15] J. Brooke, \"SUS: A 'quick and dirty' usability scale,\" Usability Evaluation in Industry, Taylor & Francis, London, pp. 189–194, 1996.",
-        "[16] B. Q. Khánh, \"Đề xuất mô hình CMM cho quản lý dữ liệu nghiên cứu tại các cơ sở giáo dục đại học Việt Nam\", Tạp chí Điện tử Khoa học và Công nghệ Giao thông, tr. 1–8, 2025.",
-        "[17] G. T. Nguyen và T. T. D. Hoang, \"Artificial intelligence in Vietnamese higher education: Challenges and opportunities\", Tạp chí Công Thương, số 15, 2024.",
-        "[18] A. Fernández, B. Gómez, K. Binjaku, và E. K. Meçe, \"Digital transformation initiatives in higher education institutions: A multivocal literature review\", Education and Information Technologies, vol. 28, no. 10, pp. 12351–12382, 2023."
+        "[16] B. Q. Khánh, \"Đề xuất mô hình CMM cho quản lý dữ liệu nghiên cứu tại các cơ sở giáo dục đại học Việt Nam,\" Tạp chí Điện tử Khoa học và Công nghệ Giao thông, tr. 1–8, tháng 12/2025, doi: 10.58845/jstt.utt.2025.vn.5.4.1-8.",
+        "[17] N. V. Khuong, \"An overview of research on managing science and technology activities of lecturers in universities of education in Vietnam,\" Journal of Educational Management Studies, Vietnam.",
+        "[18] A. Fernández, B. Gómez, K. Binjaku, and E. K. Meçe, \"Digital transformation initiatives in higher education institutions: A multivocal literature review,\" Education and Information Technologies, vol. 28, no. 10, pp. 12351–12382, 2023.",
+        "[19] R. B. Ashith Shyam et al., \"Autonomous robots for space: Trajectory learning and adaptation using imitation,\" Frontiers in Robotics and AI, vol. 8, p. 638849, 2021.",
+        "[20] G. T. Nguyen and T. T. D. Hoang, \"Artificial intelligence in Vietnamese higher education: Challenges and opportunities,\" Tạp chí Công Thương, số 15, 2024.",
+        "[21] S. Krishnan, Z. Yang, K. Goldberg, J. Hellerstein, and I. Stoica, \"Learning to optimize join queries with deep reinforcement learning,\" arXiv preprint arXiv:1808.03196, 2018."
     ]
 
     for ref in refs:
@@ -142,7 +145,7 @@ def add_closing_sections(doc, helpers):
     add_body(doc, "Hệ thống quản lý hồ sơ KH&CN tích hợp AI được đóng gói hoàn chỉnh bằng ngôn ngữ Python, tương thích trên các nền tảng hệ điều hành Windows và Linux Ubuntu:")
     add_bullet_1(doc, "Cài đặt môi trường Python 3.10 trở lên, khuyến nghị tạo môi trường ảo: python -m venv venv && .\\venv\\Scripts\\activate", bold_prefix="Bước 1 - Khởi tạo môi trường ảo: ")
     add_bullet_1(doc, "Cài đặt các gói thư viện cần thiết: pip install -r requirements.txt (gồm Flask, PyTorch, Transformers, Scikit-learn, NetworkX, PyVi, OpenPyXL, Python-Docx).", bold_prefix="Bước 2 - Cài đặt thư viện: ")
-    add_bullet_1(doc, "Khởi tạo và đồng bộ cơ sở dữ liệu SQLite: python scripts/curate_and_populate_db.py (hệ thống sẽ tự động nạp 35 hồ sơ nghiên cứu chọn lọc, tính toán vector đặc trưng và xây dựng đồ thị tri thức NetworkX).", bold_prefix="Bước 3 - Khởi tạo dữ liệu: ")
-    add_bullet_1(doc, "Khởi chạy ứng dụng máy chủ web: python app.py. Mở trình duyệt truy cập tại địa chỉ http://127.0.0.1:5000 và đăng nhập bằng tài khoản quản trị (admin@uni.edu.vn / admin123).", bold_prefix="Bước 4 - Khởi chạy máy chủ: ")
+    add_bullet_1(doc, "Khởi tạo/đồng bộ cơ sở dữ liệu chuẩn hóa ẩn danh và chạy kiểm thử tự động 07 kịch bản hệ thống: python scripts/run_all_tests.py (đảm bảo 7/7 PASS trên 35 hồ sơ nghiên cứu chọn lọc, 10 bảng 3NF và đồ thị tri thức NetworkX).", bold_prefix="Bước 3 - Kiểm định & Đồng bộ dữ liệu: ")
+    add_bullet_1(doc, "Khởi chạy ứng dụng máy chủ web: python app.py. Mở trình duyệt truy cập tại địa chỉ http://127.0.0.1:5000 và đăng nhập theo vai trò thử nghiệm: Quản trị viên (admin@uni.edu.vn / Admin@123), Cán bộ xét duyệt (canbo@uni.edu.vn / CanBo@123) hoặc Giảng viên/Tác giả (tacgia@uni.edu.vn / TacGia@123).", bold_prefix="Bước 4 - Khởi chạy máy chủ: ")
 
     return

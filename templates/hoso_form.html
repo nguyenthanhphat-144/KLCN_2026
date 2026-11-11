@@ -67,7 +67,7 @@
                             <input type="text" name="thongTinTacGia" id="inpThongTinTacGia" class="form-control"
                                    list="authorCatalogList"
                                    value="{{ hoso.thongTinTacGia if hoso else current_user.ho_ten }}"
-                                   placeholder="VD: TS. Phạm Văn Khoa, PGS.TS. Trần Quốc Bảo" required>
+                                   placeholder="VD: TS. Phạm Văn K, PGS.TS. Trần Quốc B" required>
                             <datalist id="authorCatalogList">
                                 {% for tg in tac_gias or [] %}
                                 <option value="{{ tg.hoTen }}">{{ tg.donViCongTac }}</option>

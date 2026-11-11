@@ -34,9 +34,14 @@ else:
     print("  ✅ Ràng buộc khóa ngoại: 100% TOÀN VẸN (Không có lỗi vi phạm).")
 
 # 1.2 Bảng và số lượng bản ghi
+from database import get_db_connection
+_init_conn = get_db_connection()
+_init_conn.close()
+
 tables = [
     "NguoiDung", "LinhVuc", "LoaiCongTrinh", "TapChiHopLe",
-    "DanhMucTacGia", "HoSoKHCN", "LichSuXetDuyet", "PhanHoiAI", "ThucNghiemMoHinhAI"
+    "DanhMucTacGia", "HoSoKHCN", "LichSuXetDuyet", "PhanHoiAI",
+    "ThucNghiemMoHinhAI", "ThongBao"
 ]
 for tbl in tables:
     count = conn.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
@@ -82,9 +87,12 @@ routes_to_test = [
     ("GET", "/danh-muc", "Admin", "admin@uni.edu.vn", 200, "Quản lý 4 Danh mục Hệ thống"),
     ("GET", "/quan-tri/nguoi-dung", "Admin", "admin@uni.edu.vn", 200, "Trang Quản trị Người dùng (Tính năng mới)"),
     ("GET", "/tai-khoan", "Admin", "admin@uni.edu.vn", 200, "Thông tin Cá nhân (Tính năng mới)"),
+    ("GET", "/thong-bao", "Admin", "admin@uni.edu.vn", 200, "Trung tâm Thông báo Thời gian thực (Tính năng mới)"),
     ("GET", "/change-password", "Admin", "admin@uni.edu.vn", 200, "Đổi Mật khẩu"),
     ("GET", "/bao-cao/export/excel", "Admin", "admin@uni.edu.vn", 200, "Kết xuất Báo cáo Excel Động"),
     ("GET", "/bao-cao/export/pdf", "Admin", "admin@uni.edu.vn", 200, "Kết xuất Báo cáo PDF Động"),
+    ("GET", "/static/css/workspace.css", None, None, 200, "Tài nguyên CSS Giao diện HUIT Research"),
+    ("GET", "/static/vendor/bootstrap.min.css", None, None, 200, "Tài nguyên Offline Bootstrap 5"),
 
     # Phân quyền RBAC bảo vệ
     ("GET", "/quan-tri/nguoi-dung", "TacGia", "tacgia@uni.edu.vn", [403, 302], "Bảo vệ RBAC: Tác giả không được vào Quản trị"),

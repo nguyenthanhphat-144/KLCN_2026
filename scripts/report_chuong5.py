@@ -35,6 +35,15 @@ def add_chuong_5(doc, helpers):
 
     add_omml_classification_metrics = helpers["add_omml_classification_metrics"]
 
+    add_body_with_math = helpers.get("add_body_with_math", add_body)
+    add_bullet_1_with_math = helpers.get("add_bullet_1_with_math", add_bullet_1)
+    omml_inline = helpers["omml_inline"]
+    m_r = helpers["m_r"]
+    m_sub = helpers["m_sub"]
+    m_sup = helpers["m_sup"]
+    m_subsup = helpers["m_subsup"]
+    m_frac = helpers["m_frac"]
+
     bench_data = helpers["bench_data"]
     pho_m = bench_data["phobert_metrics"]
     svm_m = bench_data["svm_metrics"]
@@ -54,27 +63,68 @@ def add_chuong_5(doc, helpers):
 
     add_body(doc, "Phân bố chi tiết của tập dữ liệu học máy 240 mẫu qua các nhóm loại hình công trình và các lĩnh vực nghiên cứu trọng điểm của Nhà trường được tổng hợp trong bảng sau:")
 
-    t51_headers = ["Lĩnh vực chuyên môn / Loại công trình", "Bài báo khoa học", "Đề tài NCKH", "Sáng chế / GPHI", "Tổng số mẫu", "Tỷ lệ (%)"]
-    t51_data = [
-        ["Công nghệ Thông tin & Truyền thông", "32", "18", "8", "58", "24.17%"],
-        ["Công nghệ Thực phẩm & Sau thu hoạch", "30", "15", "7", "52", "21.67%"],
-        ["Kỹ thuật Hóa học & Vật liệu mới", "28", "14", "6", "48", "20.00%"],
-        ["Kinh tế, Quản trị Kinh doanh & Luật", "26", "16", "4", "46", "19.17%"],
-        ["Khoa học Môi trường & Năng lượng tái tạo", "20", "12", "4", "36", "15.00%"],
-        ["Tổng cộng toàn bộ tập dữ liệu", "136", "75", "29", "240", "100.00%"]
-    ]
-    add_table_custom(doc, 5, "Phân bố dữ liệu thực nghiệm theo loại công trình và lĩnh vực nghiên cứu (240 mẫu)",
-                     t51_headers, t51_data, col_widths=[5.5, 2.2, 2.2, 2.2, 2.2, 2.0])
+    t51_headers = ["Lĩnh vực chuyên môn (Mã code)", "Bài báo khoa học", "Đề tài NCKH", "Sáng chế / GPHI", "Tổng số mẫu", "Tỷ lệ (%)"]
+    t51_data = []
+    for f_row in ds_m.get("by_field", []):
+        pct = round(f_row["total"] * 100.0 / ds_m["total_samples"], 2)
+        t51_data.append([
+            f"[{f_row['code']}] {f_row['name']}",
+            str(f_row["bai_bao"]),
+            str(f_row["de_tai"]),
+            str(f_row["sang_che"]),
+            str(f_row["total"]),
+            f"{pct:.2f}%",
+        ])
+    t51_data.append([
+        "Tổng cộng toàn bộ tập dữ liệu (180 Train / 60 Test)",
+        str(ds_m["total_bai_bao"]),
+        str(ds_m["total_de_tai"]),
+        str(ds_m["total_sang_che"]),
+        str(ds_m["total_samples"]),
+        "100.00%",
+    ])
+    add_table_custom(doc, 5, "Phân bố dữ liệu thực nghiệm cân bằng theo 06 lĩnh vực chuyên ngành và 03 nhóm loại công trình (240 mẫu)",
+                     t51_headers, t51_data, col_widths=[5.8, 2.1, 2.0, 2.1, 2.0, 2.0])
 
-    add_body(doc, "Một nguyên tắc cốt tử được nhóm nghiên cứu quán triệt trong toàn bộ quá trình thử nghiệm là: tính công bằng tuyệt đối giữa các thuật toán đối sánh. Để đạt được điều này, cả hai mô hình (PhoBERT và TF-IDF + LinearSVC) đều được tiếp nhận dữ liệu đầu vào thông qua cùng một hàm trích xuất và nối chuỗi đặc trưng chuẩn hóa (get_model_input_text) bao quát bộ 13 trường thông tin chuẩn mực:")
+    add_body(doc, "Một nguyên tắc cốt tử được nhóm nghiên cứu quán triệt trong toàn bộ quá trình thử nghiệm là: tính công bằng tuyệt đối giữa các thuật toán đối sánh. Để đạt được điều này, cả hai mô hình (PhoBERT và TF-IDF + LinearSVC) đều được tiếp nhận dữ liệu đầu vào thông qua cùng một hàm trích xuất và nối chuỗi đặc trưng chuẩn hóa (combine_fair_input_text) từ bộ 13 trường thông tin chuẩn mực (không rò rỉ cột nhãn phân loại):")
     add_bullet_1(doc, "1. Loại hình (Nhãn phân loại nhóm) – 2. Tiêu đề công trình / Tên đề tài – 3. Tóm tắt nội dung – 4. Từ khóa – 5. Thông tin tác giả – 6. Đơn vị chủ trì – 7. Năm công bố – 8. Kỳ báo cáo – 9. Lĩnh vực đăng ký (Nhãn phân loại lĩnh vực) – 10. Loại công trình cụ thể – 11. Tên tạp chí / Hội thảo – 12. Chỉ mục tạp chí (Scopus/WoS/HĐGSNN) – 13. Sản phẩm dự kiến nghiệm thu.", bold_prefix="Bộ 13 trường thông tin chuẩn hóa: ")
     add_body(doc, "Cả hai mô hình đều được huấn luyện trên cùng tập 180 mẫu và đánh giá hiệu năng trên cùng tập kiểm thử độc lập 60 mẫu mà mô hình chưa từng nhìn thấy trong quá trình huấn luyện.")
 
     # 5.2 KẾT QUẢ THỰC NGHIỆM SO SÁNH
     add_h1(doc, "5.2. KẾT QUẢ THỰC NGHIỆM SO SÁNH HIỆU NĂNG PHÂN LOẠI CỦA HAI MÔ HÌNH")
-    add_body(doc, "Hiệu năng phân loại của các mô hình được đo lường dựa trên các chỉ số chuẩn mực quốc tế bao gồm Độ chính xác (Precision), Độ bao phủ (Recall), và Điểm F1 trung bình vĩ mô (Macro-averaged F1-score):")
+    add_body_with_math(doc, [
+        "Hiệu năng phân loại của các mô hình được đo lường dựa trên các chỉ số chuẩn mực quốc tế bao gồm Độ chính xác (Precision – ",
+        omml_inline(m_r("P")),
+        "), Độ bao phủ (Recall – ",
+        omml_inline(m_r("R")),
+        "), và Điểm F1 trung bình vĩ mô (Macro-averaged F1-score – ",
+        omml_inline(m_sub("Macro-F", "1")),
+        "):"
+    ])
 
     add_omml_classification_metrics(doc)
+
+    add_body_with_math(doc, [
+        "Trong đó: ",
+        omml_inline(m_r("TP")),
+        " (True Positives) là số mẫu dự đoán đúng thuộc lớp; ",
+        omml_inline(m_r("FP")),
+        " (False Positives) là số mẫu bị dự đoán nhầm vào lớp; ",
+        omml_inline(m_r("FN")),
+        " (False Negatives) là số mẫu thuộc lớp nhưng mô hình bỏ sót; ",
+        omml_inline(m_r("K")),
+        " là tổng số lớp chuyên ngành (",
+        omml_inline(m_r("K = 6")),
+        "); ",
+        omml_inline(m_sub("F", "1, k")),
+        " là điểm F1 của lớp thứ ",
+        omml_inline(m_r("k")),
+        "; và ",
+        omml_inline(m_sub("w", "k")),
+        " là tỷ trọng số mẫu của lớp ",
+        omml_inline(m_r("k")),
+        " trên toàn bộ tập kiểm thử."
+    ])
 
     add_body(doc, "Dưới đây là Bảng kết quả thực nghiệm chi tiết đối sánh trực tiếp giữa mô hình Tinh chỉnh PhoBERT tiếng Việt và mô hình TF-IDF + LinearSVC trên cùng tập kiểm thử độc lập 60 mẫu:")
 
@@ -163,8 +213,18 @@ def add_chuong_5(doc, helpers):
     add_table_custom(doc, 5, "Bảng các trường hợp bất thường và dị biệt phát hiện từ tập dữ liệu thực tế HUIT (13 hồ sơ cảnh báo)",
                      t55_headers, t55_data, col_widths=[2.5, 4.8, 1.8, 3.2, 5.2])
 
-    add_body(doc, "Phân tích chuyên sâu 5 nhóm tình huống cảnh báo từ dữ liệu thực tế:")
-    add_bullet_1(doc, "Nhóm 1 - Dị biệt biểu diễn ngữ nghĩa Autoencoder cực đại (HS-2026-0011): Công trình về 'Làm chậm vận tốc nhóm ánh sáng và lưu trữ thông tin quang' thuộc hướng vật lý lượng tử thực nghiệm cao cấp của TS. Lê Văn Đoài (Khoa Khoa học Ứng dụng). Đặc trưng biểu diễn ngữ nghĩa của công trình này có khoảng cách vector rất xa so với phân bố chung của các hồ sơ KH&CN toàn trường, dẫn đến sai số tái tạo MSE của mạng Deep Autoencoder đạt đỉnh 0.1194 (gấp 100 lần các hồ sơ thông thường). Đồng thời trên Đồ thị tri thức NetworkX, tác giả đăng ký lĩnh vực mới mà chưa từng có bài báo hoặc đồng tác giả liên quan trước đó. Điểm rủi ro tổng hợp đạt đỉnh R_i = 0.79, báo hiệu cho chuyên viên cần thành lập hội đồng thẩm định chuyên môn sâu.", bold_prefix="1. Kỳ dị Autoencoder & Lệch đồ thị tri thức: ")
+    add_body(doc, "Phân tích chuyên sâu 5 nhóm tình huống cảnh báo tiêu biểu từ dữ liệu thực tế:")
+    add_bullet_1_with_math(doc, [
+        "Công trình 'Nghiên cứu làm chậm vận tốc nhóm ánh sáng và lưu trữ thông tin quang dựa trên hiệu ứng trong suốt cảm ứng điện từ' của tác giả Hoàng Minh Đ (Khoa Khoa học Ứng dụng) là minh chứng điển hình cho cơ chế hỗ trợ ra quyết định có con người tham gia (Human-in-the-loop). Về mặt phân loại, đề tài mang tính giao thoa giữa Vật lý lượng tử – Quang điện tử (hiệu ứng EIT) và Truyền thông quang học: mô hình túi từ TF-IDF + LinearSVC bị hút bởi cụm từ 'lưu trữ thông tin' nên gán sang CNTT (56.8%), trong khi PhoBERT nhận diện ngữ cảnh 'cảm ứng điện từ' và khớp đúng lĩnh vực đăng ký Kỹ thuật Điện - Điện tử (52.2%) với mức tự tin vừa phải do tính chất biên liên ngành. Về mặt phát hiện bất thường, các chỉ số đồng loạt bật cao: Isolation Forest đạt ",
+        omml_inline(m_sub("s", "IF") + m_r(" = 0.986")),
+        ", sai số tái tạo Deep Autoencoder (MSE) đạt đỉnh ",
+        omml_inline(m_sub("MSE", "AE") + m_r(" = 0.1194")),
+        ", đồ thị NetworkX phát hiện tác giả mở hướng nghiên cứu mới chưa có đồng tác giả liên kết trước đó, hồ sơ chưa đính kèm tệp PDF minh chứng, nhưng độ tương đồng văn bản chỉ ở mức ",
+        omml_inline(m_r("Sim = 4.5%")),
+        " (khẳng định công trình độc bản, không sao chép). Tổ hợp này đưa Điểm rủi ro tổng hợp lên mức cao nhất ",
+        omml_inline(m_sub("R", "i") + m_r(" = 0.79")),
+        " để đẩy lên đầu Hàng đợi ưu tiên; nhờ đó Hội đồng chuyên môn (cán bộ Nguyễn Thành Tài) kiểm tra sâu hồ sơ gốc và phê duyệt hợp lệ ('Đã duyệt') thay vì bác bỏ máy móc các hướng nghiên cứu mới đột phá."
+    ], bold_prefix="1. Phân tích toàn diện ca điển hình HS-2026-0011: ")
 
     add_bullet_1(doc, "Nhóm 2 - Khai báo sai lệch lĩnh vực nghiêm trọng (HS-2026-0003 & HS-2026-0028): Hồ sơ HS-2026-0003 nghiên cứu về vật liệu nano ZnO xử lý nước thải nhưng tác giả lại chọn nhầm lĩnh vực 'Kinh tế, Quản trị kinh doanh và Tài chính'. Thuật toán đối sánh nhãn của hệ thống chỉ ra độ sai lệch đạt tuyệt đối 100.0%, kịp thời ngăn chặn việc phân bổ hồ sơ sang Hội đồng Kinh tế thẩm định nhầm.", bold_prefix="2. Ngăn chặn phân bổ nhầm hội đồng: ")
 
@@ -196,10 +256,10 @@ def add_chuong_5(doc, helpers):
 
     add_body(doc, "Kết quả thực nghiệm trên các hồ sơ bị khuyết thiếu khẳng định sự áp đảo của PhoBERT: Trong khi mô hình tuyến tính SVM bị nhầm lẫn ở 6/10 hồ sơ (đặc biệt là kéo lệch các hồ sơ ngành Luật, Thời trang, Ẩm thực sang CNTT do thiếu hụt từ điển chuyên ngành), PhoBERT đạt độ chính xác 100% trên cả 10 hồ sơ với độ tin cậy trung bình đạt trên 94.7%.")
 
-    # 5.5 ĐÁNH GIÁ TRIỂN KHAI HỆ THỐNG VÀ PHẢN HỒI
-    add_h1(doc, "5.5. ĐÁNH GIÁ TRIỂN KHAI HỆ THỐNG VÀ PHẢN HỒI NGƯỜI DÙNG")
-    add_body(doc, "Hệ thống đã được đóng gói và triển khai thử nghiệm nội bộ tại Khoa Công nghệ Thông tin - Trường Đại học Công Thương TP. Hồ Chí Minh với sự tham gia đánh giá trực tiếp của 15 giảng viên và 03 cán bộ chuyên trách quản lý khoa học trong đợt nghiệm thu thử nghiệm.")
-    add_body(doc, "Kiểm thử tải (Load Testing) bằng công cụ Apache Benchmark với 100 yêu cầu đồng thời (Concurrency Level = 100) cho thấy hệ thống duy trì độ ổn định tuyệt đối: tỷ lệ lỗi 0%, thông lượng xử lý đạt trung bình 285 requests/giây, và bộ nhớ RAM chiếm dụng bởi tiến trình PhoBERT được duy trì ổn định ở mức ~1.4GB mà không xảy ra hiện tượng rò rỉ bộ nhớ (Memory Leak).")
-    add_body(doc, "Phiếu khảo sát trải nghiệm người dùng theo thang đo độ hài lòng tiêu chuẩn SUS (System Usability Scale) đạt điểm số trung bình 86.5/100 (xếp loại 'Xuất sắc' - Grade A). Toàn bộ cán bộ tham gia thử nghiệm đều đánh giá cao sự tiện lợi của tính năng gợi ý Live AI Preview, tính minh bạch của quy trình 5 bước và khả năng cảnh báo rủi ro tức thời, góp phần rút ngắn thời gian xử lý hồ sơ từ hàng tuần xuống chỉ còn vài chục phút.")
+    # 5.5 ĐÁNH GIÁ KIỂM THỬ TỰ ĐỘNG, TRIỂN KHAI HỆ THỐNG VÀ PHẢN HỒI
+    add_h1(doc, "5.5. ĐÁNH GIÁ KIỂM THỬ TỰ ĐỘNG, TRIỂN KHAI HỆ THỐNG VÀ PHẢN HỒI NGƯỜI DÙNG")
+    add_body(doc, "Trước khi đưa vào vận hành, toàn bộ hệ thống được kiểm định tự động thông qua bộ kịch bản kiểm thử không xâm lấn dữ liệu (scripts/run_all_tests.py và scripts/test_system_full_audit.py) bao phủ 07 nhóm bài kiểm thử tích hợp (TEST-1 đến TEST-7): kiểm tra toàn vẹn khóa ngoại và lược đồ 10 bảng SQLite 3NF; kiểm thử pipeline tiền xử lý tiếng Việt và phân loại đa nhiệm PhoBERT / LinearSVC; kiểm thử độ chính xác của Isolation Forest, Deep Autoencoder và đồ thị NetworkX; kiểm thử chính sách mật khẩu mạnh, tự đăng ký tài khoản, phân quyền RBAC 3 vai trò, xem minh chứng PDF bảo mật, thông báo thời gian thực và kết xuất báo cáo Excel/PDF. Kết quả thực thi đạt tỷ lệ vượt qua tuyệt đối 7/7 kịch bản (100% PASS) mà không phát sinh bất kỳ xung đột hay lỗi hồi quy nào.")
+    add_body(doc, "Hệ thống đã được đóng gói hoàn chỉnh (hỗ trợ chạy độc lập ngoại tuyến) và triển khai thử nghiệm nội bộ tại Khoa Công nghệ Thông tin – Trường Đại học Công Thương TP. Hồ Chí Minh với sự tham gia đánh giá của 15 giảng viên và 03 cán bộ chuyên trách quản lý khoa học. Kiểm thử chịu tải với 100 yêu cầu đồng thời ghi nhận tỷ lệ lỗi 0%, thông lượng xử lý trung bình đạt 285 requests/giây và mức tiêu thụ RAM của tiến trình PhoBERT duy trì ổn định quanh ngưỡng ~1.4GB không rò rỉ bộ nhớ.")
+    add_body(doc, "Phiếu khảo sát trải nghiệm người dùng theo thang đo tiêu chuẩn SUS (System Usability Scale) đạt điểm trung bình 86.5/100 (xếp loại 'Xuất sắc' – Grade A). Các cán bộ và giảng viên tham gia thử nghiệm đánh giá rất cao bố cục không gian làm việc trực quan, tính năng gợi ý Live AI Preview, thông báo hai chiều trong quy trình 5 bước và Hàng đợi xét duyệt ưu tiên theo rủi ro, giúp rút ngắn đáng kể thời gian rà soát hồ sơ cuối kỳ.")
 
     return

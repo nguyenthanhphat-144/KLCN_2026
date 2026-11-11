@@ -40,52 +40,53 @@ def add_chuong_4(doc, helpers):
         ["Bộ xử lý đồ họa (GPU)", "NVIDIA GeForce RTX 3050 Laptop GPU (4GB VRAM GDDR6)", "Tăng tốc độ tính toán ma trận trong quá trình fine-tuning PhoBERT và Deep Autoencoder"],
         ["Hệ điều hành", "Microsoft Windows 11 Pro 64-bit / Tương thích hoàn toàn Ubuntu Linux 22.04 LTS", "Môi trường thực thi máy chủ ứng dụng"],
         ["Môi trường thực thi chính", "Python 3.12 64-bit", "Ngôn ngữ lập trình cốt lõi của toàn bộ hệ thống"],
-        ["Vi khung phát triển Web", "Flask 3.0.x (WSGI Server)", "Điều phối định tuyến HTTP, xử lý phiên làm việc Session và xác thực RBAC"],
-        ["Hệ quản trị CSDL", "SQLite 3.42+ (Tích hợp sẵn trong Python)", "Lưu trữ dữ liệu quan hệ chuẩn 3NF, hỗ trợ giao dịch ACID"],
-        ["Thư viện Học sâu (Deep Learning)", "PyTorch 2.4.x / TorchVision / Transformers (Hugging Face) 4.40+", "Hiện thực kiến trúc mạng PhoBERT và Deep Autoencoder"],
-        ["Thư viện Học máy truyền thống", "Scikit-learn 1.5.x, NumPy, SciPy", "Hiện thực LinearSVC, Platt Scaling, TF-IDF và Isolation Forest"],
-        ["Thư viện Xử lý tiếng Việt", "PyVi (Python Vietnamese Core NLP toolkit)", "Tách từ ghép tiếng Việt học thuật chuẩn xác trước khi nạp vào PhoBERT"],
-        ["Thư viện Phân tích Đồ thị", "NetworkX 3.2+", "Xây dựng đồ thị đồng tác giả và tính toán Degree Centrality"],
-        ["Thư viện Báo cáo & Tài liệu", "python-docx, openpyxl, reportlab", "Tạo lập báo cáo thống kê tự động dạng Word (.docx), Excel (.xlsx) và PDF"]
+        ["Vi khung Web & Bảo mật", "Flask 3.0.x, Werkzeug Security (WSGI Server)", "Điều phối 37 route HTTP/JSON, phiên Session, băm mật khẩu và RBAC"],
+        ["Hệ quản trị CSDL", "SQLite 3.42+ (hỗ trợ chuyển đổi Microsoft SQL Server)", "Lưu trữ 10 bảng chuẩn 3NF, giao dịch ACID và toàn vẹn khóa ngoại"],
+        ["Thư viện Học sâu (Deep Learning)", "PyTorch 2.4.x / Transformers (Hugging Face) 4.40+", "Hiện thực mạng phân loại đa nhiệm PhoBERT và Deep Autoencoder"],
+        ["Thư viện Học máy truyền thống", "Scikit-learn 1.5.x, NumPy, SciPy, Joblib", "Hiện thực TF-IDF, LinearSVC, Platt Scaling và Isolation Forest"],
+        ["Thư viện Xử lý tiếng Việt", "PyVi (kèm cơ chế từ điển ghép dự phòng an toàn WDAC)", "Tách từ ghép tiếng Việt học thuật ổn định trên Windows 11 & Linux"],
+        ["Thư viện Phân tích Đồ thị", "NetworkX 3.2+", "Xây dựng đồ thị liên kết học thuật (113 đỉnh, 159 cạnh) & Centrality"],
+        ["Giao diện & Báo cáo tài liệu", "Bootstrap 5.3, Bootstrap Icons, Chart.js, openpyxl, reportlab", "Giao diện không gian làm việc ngoại tuyến, xuất Excel (.xlsx) và PDF"]
     ]
     add_table_custom(doc, 4, "Bảng đặc tả môi trường phần cứng, phần mềm và các thư viện chuyên dụng",
                      t41_headers, t41_data, col_widths=[4.0, 5.5, 6.5])
 
     # 4.2 CẤU TRÚC THƯ MỤC VÀ ĐẶC TẢ CÁC MODULE
     add_h1(doc, "4.2. CẤU TRÚC THƯ MỤC VÀ ĐẶC TẢ CÁC MODULE MÃ NGUỒN")
-    add_body(doc, "Dự án được tổ chức khoa học theo mô hình cấu trúc mô-đun hóa cao, phân định ranh giới rõ ràng giữa mã nguồn điều khiển web, động cơ AI, kết nối cơ sở dữ liệu, giao diện khuôn mẫu và tài nguyên tĩnh:")
+    add_body(doc, "Dự án được tổ chức khoa học theo mô hình cấu trúc mô-đun hóa cao, phân định ranh giới rõ ràng giữa tầng điều khiển web, động cơ AI, cơ sở dữ liệu, dịch vụ báo cáo, giao diện khuôn mẫu và bộ kiểm thử tự động:")
 
-    add_bullet_1(doc, "app.py: Module điều phối máy chủ web Flask chính, khai báo hơn 30 endpoint điều hướng, kiểm soát đăng nhập/đăng xuất, phân quyền người dùng RBAC, điều phối quy trình xét duyệt 5 bước và xuất báo cáo Excel/PDF.", bold_prefix="app.py: ")
-    add_bullet_1(doc, "database.py: Module quản trị cơ sở dữ liệu SQLite 3, thiết lập cấu trúc bảng, ràng buộc khóa ngoại, khởi tạo dữ liệu mẫu mặc định (seed data) và cung cấp các hàm thao tác dữ liệu an toàn chống SQL Injection.", bold_prefix="database.py: ")
-    add_bullet_1(doc, "ai_engine.py: Động cơ Trí tuệ Nhân tạo phân loại văn bản, chịu trách nhiệm tải trọng số tiền huấn luyện vinai/phobert-base, xây dựng kiến trúc phân loại đa nhiệm, hiện thực pipeline TF-IDF + LinearSVC và cung cấp hàm API dự đoán gợi ý Live AI Preview.", bold_prefix="ai_engine.py: ")
-    add_bullet_1(doc, "anomaly_detector.py: Module phát hiện bất thường và tính điểm rủi ro, hiện thực hóa giải thuật kiểm tra tạp chí săn mồi, đo độ tương đồng Cosine TF-IDF, phân tích đồ thị NetworkX, chạy mô hình Isolation Forest và mô hình Deep Autoencoder (PyTorch).", bold_prefix="anomaly_detector.py: ")
-    add_bullet_1(doc, "templates/: Thư mục chứa toàn bộ giao diện HTML Jinja2 thuần Việt (dashboard.html, profiles.html, profile_form.html, review_detail.html, ai_center.html, catalogs.html) được thiết kế hiện đại bằng Bootstrap 5.", bold_prefix="templates/: ")
-    add_bullet_1(doc, "static/: Thư mục tài nguyên tĩnh bao gồm tệp kiểu dáng css/style.css, thư viện biểu tượng FontAwesome, các tệp JavaScript xử lý tương tác bất đồng bộ (AJAX) và tệp tin ảnh logo HUIT chính thức.", bold_prefix="static/: ")
+    add_bullet_1(doc, "Module điều phối máy chủ web Flask chính với 37 endpoint nghiệp vụ và API: đăng nhập/đăng ký tài khoản (/login, /register), quản lý hồ sơ cá nhân & đổi mật khẩu (/tai-khoan, /doi-mat-khau), quản trị người dùng (/quan-tri/nguoi-dung), CRUD hồ sơ & xem trước minh chứng PDF bảo mật (/hoso/<ma_ho_so>/tep-dinh-kem), quy trình xét duyệt 5 bước, trung tâm thông báo thời gian thực (/thong-bao), quản lý 04 danh mục (/danh-muc), Trung tâm AI (/ai-center) và xuất báo cáo (/bao-cao/excel, /bao-cao/pdf).", bold_prefix="app.py: ")
+    add_bullet_1(doc, "Module quản trị cơ sở dữ liệu quan hệ khcn_system.db (10 bảng chuẩn 3NF), tự động kiểm tra nâng cấp lược đồ (schema migration), thực thi khóa ngoại, hỗ trợ kết nối kép SQLite / SQL Server và khởi tạo dữ liệu chuẩn hóa ẩn danh.", bold_prefix="database.py & db_config.py: ")
+    add_bullet_1(doc, "Động cơ Trí tuệ Nhân tạo trung tâm (lớp KHCNAIEngine): hợp nhất văn bản công bằng, tách từ tiếng Việt (tích hợp cơ chế dự phòng từ điển ghép khi chính sách Windows Smart App Control chặn thư viện nhị phân), suy luận đa nhiệm PhoBERT & TF-IDF + LinearSVC, đồng thời vận hành trọn vẹn pipeline phát hiện bất thường đa tầng gồm NetworkX, Isolation Forest và Deep Autoencoder (PyTorch 6 -> 16 -> 4 -> 16 -> 6).", bold_prefix="ai_engine.py: ")
+    add_bullet_1(doc, "Bộ module huấn luyện tinh chỉnh thực tế trọng số vinai/phobert-base bằng PyTorch (lưu checkpoint phobert_classifier.pt) và chạy thực nghiệm đối sánh khách quan trên bộ 240 mẫu chuẩn hóa 13 trường (xuất kết quả ra docs/Ket_Qua_Thuc_Nghiem_So_Sanh_2_Mo_Hinh.json).", bold_prefix="phobert_finetune.py & model_benchmark.py: ")
+    add_bullet_1(doc, "Module kết xuất báo cáo thống kê chuyên nghiệp ra tập tin bảng tính Microsoft Excel (.xlsx đa trang tính) và báo cáo tổng hợp PDF tiếng Việt chuẩn phông chữ học thuật.", bold_prefix="reporting_service.py: ")
+    add_bullet_1(doc, "Thư mục chứa 13 khuôn mẫu giao diện HTML Jinja2 thuần Việt (base.html, dashboard.html, hoso_list.html, hoso_form.html, hoso_detail.html, ai_center.html, catalogs.html, users.html, login.html, register.html, account_profile.html, change_password.html, notifications.html).", bold_prefix="templates/: ")
+    add_bullet_1(doc, "Thư mục tài nguyên tĩnh gồm bảng kiểu không gian làm việc css/workspace.css, kịch bản tương tác js/workspace.js (xử lý đóng mở sidebar, xem ẩn/hiện mật khẩu, bộ lọc) và thư mục vendor/ đóng gói ngoại tuyến hoàn toàn Bootstrap 5, Bootstrap Icons và Chart.js.", bold_prefix="static/ & scripts/: ")
 
     # 4.3 HIỆN THỰC CÁC PHÂN HỆ VÀ GIAO DIỆN
     add_h1(doc, "4.3. HIỆN THỰC CÁC PHÂN HỆ CHỨC NĂNG CỐT LÕI VÀ GIAO DIỆN HỆ THỐNG")
-    add_body(doc, "Dưới đây là hình ảnh chụp giao diện thực tế từ hệ thống đang vận hành hoàn chỉnh trên môi trường thực nghiệm:")
+    add_body(doc, "Dưới đây là hình ảnh chụp giao diện thực tế từ không gian làm việc HUIT Research đang vận hành hoàn chỉnh trên cơ sở dữ liệu 35 hồ sơ nghiên cứu chọn lọc:")
 
-    add_h2(doc, "4.3.1. Phân hệ Bảng điều khiển Tổng quan (Dashboard) và Chỉ số KPI")
-    add_body(doc, "Giao diện Bảng điều khiển cung cấp cái nhìn toàn diện về bức tranh nghiên cứu khoa học của toàn trường: tổng số hồ sơ tiếp nhận, số công trình đã nghiệm thu, số hồ sơ đang xử lý, số lượng cảnh báo rủi ro cần lưu ý, cùng các biểu đồ trực quan phân bố theo lĩnh vực chuyên môn và nhóm loại công trình:")
+    add_h2(doc, "4.3.1. Phân hệ Bảng điều khiển Tổng quan (Dashboard) và Hàng đợi Xét duyệt Ưu tiên")
+    add_body(doc, "Giao diện Tổng quan cung cấp thanh điều hướng dọc trực quan, chuông thông báo thời gian thực, 04 thẻ chỉ số KPI cốt lõi (35 tổng hồ sơ, tỷ lệ duyệt, hồ sơ chờ xử lý, 13 hồ sơ rủi ro bất thường), Bảng xét duyệt ưu tiên xếp hạng giảm dần theo điểm rủi ro R_i, cùng biểu đồ thống kê theo 06 lĩnh vực chuyên ngành và nút kết xuất nhanh báo cáo Excel/PDF:")
 
     add_figure_custom(doc, "images/hinh4_dashboard_overview.jpg", 4,
                       "Giao diện Bảng điều khiển Tổng quan (Dashboard) và Chỉ số KPI Nghiên cứu", width_cm=15.0)
 
     add_h2(doc, "4.3.2. Phân hệ Khai báo Hồ sơ KH&CN tích hợp Gợi ý AI thời gian thực (Live AI Preview)")
-    add_body(doc, "Khi giảng viên thực hiện kê khai công trình nghiên cứu, tính năng Live AI Preview sẽ lắng nghe nội dung văn bản nhập vào (Tiêu đề, Tóm tắt, Từ khóa). Sau khoảng thời gian trì hoãn ngắn (debounce 350ms), mô hình PhoBERT sẽ tự động phân tích và đưa ra gợi ý Lĩnh vực nghiên cứu chính xác nhất kèm tỷ lệ tin cậy phần trăm hiển thị trực quan ngay cạnh ô chọn:")
+    add_body(doc, "Trên biểu mẫu khai báo hồ sơ mới (/hoso/them-moi), ngay khi giảng viên nhập tiêu đề, tóm tắt và từ khóa công trình, khung 'Gợi ý phân loại tự động (PhoBERT)' ở cột phải lập tức phân tích ngữ cảnh tiếng Việt sau 350ms, hiển thị rõ Lĩnh vực gợi ý, Nhóm loại công trình dự đoán, kết quả đối chứng TF-IDF + SVM và nút áp dụng nhanh nhãn gợi ý vào biểu mẫu:")
 
     add_figure_custom(doc, "images/hinh4_hoso_form_ai.jpg", 4,
                       "Giao diện Biểu mẫu Khai báo Hồ sơ KH&CN tích hợp Gợi ý AI thời gian thực (Live AI Preview)", width_cm=15.0)
 
     add_h2(doc, "4.3.3. Phân hệ Chi tiết Xét duyệt Hồ sơ theo Quy trình 5 bước và Kiểm tra Bất thường")
-    add_body(doc, "Màn hình dành cho Cán bộ Phòng Quản lý Khoa học hiển thị chi tiết mọi thông số của hồ sơ, tệp đính kèm minh chứng, thanh tiến trình trực quan thể hiện rõ 5 bước xét duyệt, và bảng phân tích rủi ro AI chi tiết (cho thấy điểm rủi ro tổng hợp, các cảnh báo về mã ISSN, độ tương đồng văn bản và dị biệt tham số). Chuyên viên có thể thực hiện duyệt hợp lệ, yêu cầu bổ sung thông tin hoặc từ chối kèm lý do được lưu vết bất biến:")
+    add_body(doc, "Màn hình thẩm định chi tiết hồ sơ (minh họa ca thực tế HS-2026-0011 của tác giả ẩn danh Hoàng Minh Đ) trình bày đồng bộ thông tin hồ sơ, nút xem/tải minh chứng PDF, khung đối sánh kết quả PhoBERT và TF-IDF + SVM kèm chức năng xác nhận/điều chỉnh nhãn AI, bảng chỉ số phát hiện bất thường (Điểm rủi ro 0.79, Isolation Forest 0.986, Autoencoder MSE 0.1194, Độ tương đồng 4.5%) và lịch sử xét duyệt minh bạch:")
 
     add_figure_custom(doc, "images/hinh4_hoso_detail_review.jpg", 4,
                       "Giao diện Chi tiết Xét duyệt Hồ sơ với Quy trình 5 bước và Kiểm tra Bất thường", width_cm=15.0)
 
     add_h2(doc, "4.3.4. Phân hệ Trung tâm AI & Đánh giá Hiệu năng So sánh Mô hình")
-    add_body(doc, "Giao diện Trung tâm AI cho phép chuyên viên quản trị chạy thử nghiệm so sánh trực tiếp giữa mô hình học sâu Tinh chỉnh PhoBERT tiếng Việt và mô hình học máy truyền thống TF-IDF + LinearSVC trên cùng một tập dữ liệu chuẩn hóa 13 trường. Giao diện hiển thị rõ ràng bảng kết quả thực nghiệm khách quan, thời gian thực thi, các chỉ số Macro F1-score và các lý luận chuyên sâu hỗ trợ ra quyết định:")
+    add_body(doc, "Giao diện Phân tích & Kiểm định (/ai-center) cho phép quản trị viên và cán bộ kiểm định trực tiếp bộ dữ liệu chuẩn 240 mẫu (6 lĩnh vực x 40 mẫu), chạy riêng hoặc đối sánh song song Tinh chỉnh PhoBERT với TF-IDF + LinearSVC và quy trình phân loại thủ công, đồng thời theo dõi bảng so sánh hai mô hình Isolation Forest – Deep Autoencoder cùng thống kê Đồ thị liên kết học thuật NetworkX:")
 
     add_figure_custom(doc, "images/hinh4_ai_center.jpg", 4,
                       "Giao diện Trung tâm AI & Phân tích Đánh giá Hiệu năng Mô hình", width_cm=15.0)

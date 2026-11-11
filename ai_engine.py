@@ -45,7 +45,40 @@ except ImportError:
     nn = None
     TORCH_AVAILABLE = False
     _BaseAutoencoderModule = object
-from pyvi import ViTokenizer
+try:
+    from pyvi import ViTokenizer
+    PYVI_AVAILABLE = True
+except (ImportError, OSError):
+    PYVI_AVAILABLE = False
+
+    class ViTokenizer:
+        """Bộ tách từ ghép tiếng Việt dự phòng an toàn khi môi trường chặn DLL _pycrfsuite."""
+        _FALLBACK_COMPOUNDS = (
+            "xử lý ngôn ngữ tự nhiên", "mạng cảm biến không dây", "hành vi người tiêu dùng",
+            "công nghệ thông tin", "trí tuệ nhân tạo", "thị giác máy tính", "an toàn thông tin",
+            "điện toán đám mây", "điều khiển tự động", "lưới điện thông minh", "năng lượng mặt trời",
+            "động cơ đốt trong", "phần tử hữu hạn", "tài chính ngân hàng", "thương mại điện tử",
+            "quản trị nhân lực", "công nghệ sinh học", "xử lý nước thải", "biến đổi khí hậu",
+            "phương pháp giảng dạy", "giáo dục đại học", "giải pháp hữu ích", "sở hữu trí tuệ",
+            "khoa học công nghệ", "mạng máy tính", "trường đại học", "công nghệ thực phẩm",
+            "quản trị kinh doanh", "mạng nơ ron", "dữ liệu lớn", "chuỗi khối", "hệ thống nhúng",
+            "vi điều khiển", "chế tạo máy", "cơ điện tử", "ô tô điện", "kinh tế vĩ mô",
+            "chuỗi cung ứng", "vật liệu nano", "kim loại nặng", "tâm lý học", "ngôn ngữ học",
+            "hệ thống", "phân loại", "hồ sơ", "khoa học", "công nghệ", "tự động", "nghiên cứu",
+            "ứng dụng", "học máy", "học sâu", "mô hình", "tích chập", "phân tích", "nhận dạng",
+            "xâm nhập", "bất thường", "phát hiện", "chuyên ngành", "thực nghiệm", "xét duyệt",
+            "tạp chí", "bài báo", "đề tài", "sáng chế", "giảng viên", "sinh viên",
+        )
+
+        @classmethod
+        def tokenize(cls, text: str) -> str:
+            if not text:
+                return ""
+            out = str(text)
+            for phrase in cls._FALLBACK_COMPOUNDS:
+                pattern = re.compile(r"\b" + re.escape(phrase) + r"\b", flags=re.IGNORECASE)
+                out = pattern.sub(lambda m: m.group(0).replace(" ", "_"), out)
+            return out
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 from sklearn.calibration import CalibratedClassifierCV

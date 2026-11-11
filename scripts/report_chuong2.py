@@ -32,61 +32,59 @@ def add_chuong_2(doc, helpers):
     # ==================== BẮT ĐẦU CHƯƠNG 2 ====================
     add_chapter_title(doc, "CHƯƠNG 2: PHÂN TÍCH HỆ THỐNG")
 
-    # 2.1 XÁC ĐỊNH TÁC NHÂN VÀ MÔ HÌNH PHÂN QUYỀN RBAC
+    # 2.1 XÁC ĐỊNH TÁC NHÂN VÀ MÔ HÌNH PHÂN QUỀN RBAC
     add_h1(doc, "2.1. XÁC ĐỊNH CÁC TÁC NHÂN VÀ MÔ HÌNH PHÂN QUYỀN (RBAC)")
-    add_body(doc, "Dựa trên kết quả khảo sát thực tế cơ cấu tổ chức và quy trình phân định trách nhiệm trong công tác quản lý nghiên cứu khoa học tại Trường Đại học Công Thương TP. Hồ Chí Minh, hệ thống xác định 04 nhóm tác nhân người dùng (Actors) chính tham gia tương tác trực tiếp:")
+    add_body(doc, "Dựa trên kết quả khảo sát thực tế cơ cấu tổ chức, đề cương chi tiết CNTT-KLCN001 và quy trình phân định trách nhiệm trong công tác quản lý nghiên cứu khoa học tại Trường Đại học Công Thương TP. Hồ Chí Minh, hệ thống chuẩn hóa 03 vai trò người dùng (Actors) cốt lõi trực tiếp tương tác trên cơ sở dữ liệu (vaiTro thuộc {'TacGia', 'CanBo', 'Admin'}):")
 
-    t21_headers = ["Tác nhân (Actor)", "Mô tả vai trò trong trường đại học", "Mục đích sử dụng chính"]
+    t21_headers = ["Tác nhân (Vai trò hệ thống)", "Mô tả vai trò trong trường đại học", "Mục đích sử dụng chính"]
     t21_data = [
-        ["Giảng viên / Nhà nghiên cứu (Lecturer)", "Cán bộ giảng dạy, nghiên cứu viên thuộc các Khoa, Viện, Trung tâm trực thuộc trường", "Khai báo hồ sơ công trình KH&CN, nhận gợi ý AI tức thì, tra cứu hồ sơ cá nhân và theo dõi trạng thái thẩm định"],
-        ["Cán bộ Phòng QLKH (Science Officer)", "Chuyên viên chuyên trách tiếp nhận và thẩm định hồ sơ thuộc Phòng Quản lý Khoa học và Công nghệ", "Rà soát tính hợp lệ của hồ sơ, đối chiếu minh chứng, chuyển bước quy trình, phản hồi yêu cầu bổ sung và xem cảnh báo rủi ro AI"],
-        ["Trưởng bộ môn / Ban Giám hiệu (Dean / Board)", "Lãnh đạo đơn vị chuyên môn và Ban Giám hiệu phụ trách công tác nghiên cứu khoa học", "Xem bảng điều khiển chỉ số KPI nghiên cứu toàn trường, phê duyệt công nhận nghiệm thu cuối cùng và xuất báo cáo thống kê"],
-        ["Quản trị viên hệ thống (System Admin)", "Chuyên viên quản trị hạ tầng máy chủ và hệ thống phần mềm thuộc Trung tâm CNTT", "Quản lý tài khoản, phân quyền người dùng, quản trị 04 danh mục chuẩn hóa, cấu hình tham số AI và bảo trì cơ sở dữ liệu"]
+        ["Giảng viên / Tác giả nghiên cứu (TacGia)", "Cán bộ giảng dạy, nghiên cứu viên, sinh viên NCKH thuộc các Khoa, Viện, Trung tâm trực thuộc trường", "Tự đăng ký tài khoản (/register), khai báo hồ sơ KH&CN kèm Live AI Preview, xem/tải minh chứng PDF hợp lệ, nhận thông báo tiến độ thời gian thực và bổ sung hồ sơ khi được yêu cầu"],
+        ["Cán bộ xét duyệt & Hội đồng QLKH (CanBo)", "Chuyên viên Phòng Quản lý Khoa học & HTQT, thành viên Hội đồng thẩm định và Lãnh đạo đơn vị chuyên môn", "Rà soát hồ sơ theo Hàng đợi xét duyệt ưu tiên, kiểm tra minh chứng PDF trực tuyến, xem phân tích rủi ro AI đa tầng, xác nhận/điều chỉnh nhãn AI, chuyển bước quy trình 5 bước và xuất báo cáo Excel/PDF"],
+        ["Quản trị viên hệ thống (Admin)", "Chuyên viên quản trị hệ thống phần mềm và dữ liệu KH&CN cấp Trường", "Toàn quyền quản lý tài khoản người dùng (/quan-tri/nguoi-dung), khóa/mở khóa và cấp quyền RBAC, quản trị CRUD 04 danh mục chuẩn hóa, vận hành Trung tâm AI kiểm định mô hình và sao lưu/đồng bộ dữ liệu"]
     ]
     add_table_custom(doc, 2, "Danh sách các tác nhân người dùng tham gia tương tác trong hệ thống",
-                     t21_headers, t21_data, col_widths=[4.0, 5.5, 6.5])
+                     t21_headers, t21_data, col_widths=[4.2, 5.3, 6.5])
 
-    add_body(doc, "Nhằm bảo đảm an toàn thông tin, bảo mật dữ liệu và ngăn chặn các truy cập trái phép vượt thẩm quyền, hệ thống áp dụng mô hình Kiểm soát truy cập dựa trên vai trò (Role-Based Access Control - RBAC). Ma trận phân quyền chi tiết được quy định như sau:")
+    add_body(doc, "Nhằm bảo đảm an toàn thông tin, bảo mật dữ liệu cá nhân và ngăn chặn truy cập trái phép vượt thẩm quyền (bao gồm cả việc truy cập trực tiếp đường dẫn tệp đính kèm), hệ thống áp dụng nghiêm ngặt mô hình Kiểm soát truy cập dựa trên vai trò (Role-Based Access Control - RBAC) qua các bộ lọc trạng thái phiên làm việc (@login_required, @role_required). Ma trận phân quyền chi tiết được quy định như sau:")
 
-    t22_headers = ["Phân hệ chức năng", "Giảng viên", "Cán bộ QLKH", "Lãnh đạo / BGH", "Quản trị viên"]
+    t22_headers = ["Phân hệ / Chức năng nghiệp vụ", "Tác giả (TacGia)", "Cán bộ duyệt (CanBo)", "Quản trị viên (Admin)"]
     t22_data = [
-        ["Xem Tổng quan Dashboard & KPI nghiên cứu", "Xem số liệu chung", "Xem chi tiết", "Xem toàn quyền", "Xem toàn quyền"],
-        ["Khai báo hồ sơ KH&CN mới (Live AI Preview)", "Toàn quyền thực hiện", "Toàn quyền thực hiện", "Không áp dụng", "Toàn quyền thực hiện"],
-        ["Chỉnh sửa / Cập nhật hồ sơ của chính mình", "Chỉ khi 'Chờ duyệt' hoặc 'Cần bổ sung'", "Toàn quyền sửa đổi", "Chỉ xem", "Toàn quyền sửa đổi"],
-        ["Thực hiện Quy trình xét duyệt 5 bước", "Không có quyền", "Toàn quyền thực hiện", "Phê duyệt bước 4 & 5", "Toàn quyền thực hiện"],
-        ["Xem Cảnh báo bất thường & Điểm rủi ro AI", "Không xem cảnh báo nội bộ", "Xem chi tiết cảnh báo", "Xem chi tiết cảnh báo", "Xem toàn quyền"],
-        ["Quản lý 04 Danh mục chuẩn hóa (Thêm/Sửa/Ẩn)", "Chỉ được tra cứu", "Thêm/Sửa danh mục", "Chỉ xem", "Toàn quyền CRUD"],
-        ["Tra cứu đa tiêu chí & Xuất báo cáo Excel/PDF", "Tra cứu hồ sơ cá nhân", "Xuất báo cáo toàn trường", "Xuất báo cáo chiến lược", "Toàn quyền"],
-        ["Cấu hình mô hình AI & Quản trị hệ thống", "Không có quyền", "Xem trạng thái AI", "Xem hiệu năng AI", "Toàn quyền quản trị"]
+        ["Đăng ký (/register), Hồ sơ cá nhân (/tai-khoan) & Đổi mật khẩu", "Toàn quyền cá nhân", "Toàn quyền cá nhân", "Toàn quyền & Quản trị User"],
+        ["Xem Dashboard KPI & Thông báo thời gian thực (/thong-bao)", "Xem số liệu & TB cá nhân", "Xem toàn trường & TB duyệt", "Xem toàn quyền hệ thống"],
+        ["Khai báo hồ sơ KH&CN mới tích hợp Live AI Preview", "Toàn quyền thực hiện", "Toàn quyền thực hiện", "Toàn quyền thực hiện"],
+        ["Chỉnh sửa hồ sơ & Xem/Tải tệp minh chứng PDF an toàn", "Hồ sơ cá nhân (Chờ duyệt / Yêu cầu bổ sung)", "Xem mọi minh chứng & Cập nhật", "Toàn quyền sửa / Xóa mềm"],
+        ["Thực hiện Quy trình xét duyệt 5 bước & Ghi lịch sử", "Chỉ theo dõi tiến độ", "Toàn quyền thẩm định", "Toàn quyền thẩm định"],
+        ["Xác nhận / Hiệu chỉnh nhãn AI (Feedback Loop) & Xem rủi ro", "Xem gợi ý phân loại", "Toàn quyền xác nhận & Cảnh báo", "Toàn quyền & Chạy lại AI"],
+        ["Quản lý 04 Danh mục chuẩn hóa (Thêm / Sửa / Ẩn-Hiện)", "Tra cứu khi kê khai", "Thêm mới & Cập nhật danh mục", "Toàn quyền CRUD danh mục"],
+        ["Lọc đa tiêu chí, Xuất báo cáo Excel/PDF & Trung tâm AI", "Lọc & Tra cứu hồ sơ", "Xuất báo cáo & Kiểm định AI", "Toàn quyền quản trị & AI"]
     ]
     add_table_custom(doc, 2, "Ma trận phân quyền chi tiết (RBAC) trên các phân hệ chức năng",
-                     t22_headers, t22_data, col_widths=[4.5, 2.8, 2.8, 3.0, 2.9])
+                     t22_headers, t22_data, col_widths=[5.2, 3.6, 3.6, 3.6])
 
     # 2.2 ĐẶC TẢ YÊU CẦU CHỨC NĂNG
     add_h1(doc, "2.2. ĐẶC TẢ YÊU CẦU CHỨC NĂNG HỆ THỐNG")
-    add_body(doc, "Căn cứ vào mục tiêu và yêu cầu nghiệp vụ của đề tài, hệ thống hiện thực hóa đầy đủ 06 phân hệ chức năng cốt lõi:")
+    add_body(doc, "Bên cạnh nền tảng quản lý tài khoản an toàn (tự đăng ký tài khoản tác giả với chính sách mật khẩu mạnh, cập nhật thông tin cá nhân, quản trị người dùng và hệ thống thông báo nội bộ theo thời gian thực), hệ thống hiện thực hóa đầy đủ 06 phân hệ chức năng cốt lõi theo đúng đề cương CNTT-KLCN001:")
 
     add_h2(doc, "2.2.1. Phân hệ 1: Quản lý hồ sơ KH&CN đa loại hình tích hợp Live AI Preview")
-    add_bullet_1(doc, "Hỗ trợ khai báo toàn diện cả 03 nhóm loại công trình nghiên cứu: (1) Bài báo khoa học (tạp chí quốc tế Scopus/WoS, tạp chí trong nước HĐGSNN, kỷ yếu hội thảo); (2) Đề tài NCKH (cấp Cơ sở, cấp Bộ, cấp Tỉnh, cấp Nhà nước); (3) Sáng chế và Giải pháp hữu ích (đã được cấp bằng hoặc có đơn chấp nhận hợp lệ của Cục Sở hữu Trí tuệ).", bold_prefix="Hỗ trợ đa loại hình: ")
-    add_bullet_1(doc, "Biểu mẫu nhập liệu động, tự động hiển thị hoặc ẩn các trường thông tin đặc thù tương ứng với loại công trình được chọn (ví dụ: chỉ số ISSN, mã DOI đối với bài báo; mã số hợp đồng, kinh phí cấp đối với đề tài; số văn bằng độc quyền, ngày nộp đơn đối với sáng chế).", bold_prefix="Biểu mẫu linh hoạt: ")
-    add_bullet_1(doc, "Tích hợp tính năng Gợi ý trực tuyến thời gian thực (Live AI Preview): khi giảng viên gõ tiêu đề công trình hoặc nội dung tóm tắt, hệ thống tự động kích hoạt tiến trình nền phân tích và phản hồi ngay đề xuất Lĩnh vực nghiên cứu và Loại công trình có xác suất cao nhất kèm độ tin cậy phần trăm (%) chỉ sau 350ms, giúp giảng viên kê khai nhanh chóng và chính xác.", bold_prefix="Live AI Preview: ")
-    add_bullet_1(doc, "Hỗ trợ đính kèm tệp tin tài liệu minh chứng (dạng PDF, Word, hoặc ảnh scan) với cơ chế kiểm tra định dạng và giới hạn dung lượng tải lên an toàn (tối đa 25MB/tệp).", bold_prefix="Minh chứng điện tử: ")
+    add_bullet_1(doc, "Hỗ trợ khai báo toàn diện cả 03 nhóm loại công trình nghiên cứu: (1) Bài báo khoa học (tạp chí quốc tế Scopus/WoS, tạp chí trong nước HĐGSNN, kỷ yếu hội thảo); (2) Đề tài NCKH (cấp Trường/Sinh viên, cấp Bộ, cấp Tỉnh/Thành phố, cấp Nhà nước); (3) Sáng chế và Giải pháp hữu ích.", bold_prefix="Hỗ trợ đa loại hình: ")
+    add_bullet_1(doc, "Biểu mẫu nhập liệu động (hoso_form.html), tự động hiển thị các trường thông tin đặc thù theo nhóm công trình (như mã DOI, tập/số, trang bài báo, chỉ mục tạp chí đối với bài báo; mã đề tài, cấp quản lý, chủ nhiệm, kinh phí và sản phẩm dự kiến đối với đề tài/sáng chế).", bold_prefix="Biểu mẫu linh hoạt: ")
+    add_bullet_1(doc, "Tích hợp tính năng Gợi ý trực tuyến thời gian thực (Live AI Preview): khi giảng viên nhập tiêu đề, tóm tắt và từ khóa, hệ thống kích hoạt API nền (/api/ai/classify-preview) phản hồi tức thì đề xuất Lĩnh vực nghiên cứu và Nhóm loại công trình kèm độ tin cậy phần trăm (%) chỉ sau khoảng trễ chống dội 350ms.", bold_prefix="Live AI Preview: ")
+    add_bullet_1(doc, "Hỗ trợ đính kèm tệp minh chứng điện tử (PDF, Word, ảnh scan tối đa 16MB), đồng thời cung cấp tính năng Xem trước trực tuyến ('Mở PDF' inline) và tải xuống có kiểm soát phân quyền RBAC chặt chẽ qua endpoint /hoso/<ma_ho_so>/tep-dinh-kem.", bold_prefix="Minh chứng điện tử an toàn: ")
 
     add_h2(doc, "2.2.2. Phân hệ 2: Quản lý 04 danh mục dữ liệu chuẩn hóa")
-    add_bullet_1(doc, "Danh mục Lĩnh vực nghiên cứu: Quản lý mã lĩnh vực, tên tiếng Việt, mô tả chuyên môn, trạng thái kích hoạt (Hoạt động / Ẩn).", bold_prefix="Danh mục 1: ")
-    add_bullet_1(doc, "Danh mục Loại công trình: Quản lý tên nhóm loại hình, định mức giờ NCKH quy chuẩn, hệ số điểm HĐGSNN tương ứng.", bold_prefix="Danh mục 2: ")
-    add_bullet_1(doc, "Danh mục Tạp chí / Hội thảo hợp lệ: Quản lý tên tạp chí, mã chuẩn quốc tế ISSN/eISSN, tổ chức xuất bản, xếp hạng Scopus (Q1-Q4), chỉ số WoS (IF), điểm số HĐGSNN và cờ cảnh báo tạp chí không uy tín / ngừng chỉ mục.", bold_prefix="Danh mục 3: ")
-    add_bullet_1(doc, "Danh mục Tác giả / Giảng viên: Quản lý thông tin định danh nhà khoa học (Họ tên, Mã số cán bộ, Email nội bộ @huit.edu.vn, Học hàm, Học vị, Đơn vị Khoa/Viện trực thuộc).", bold_prefix="Danh mục 4: ")
-    add_bullet_1(doc, "Toàn bộ 04 danh mục đều hỗ trợ đầy đủ các thao tác Thêm mới, Chỉnh sửa, và Ẩn/Hiện (Soft Delete - xóa mềm) nhằm bảo đảm toàn vẹn dữ liệu tham chiếu lịch sử.", bold_prefix="Quy chuẩn quản trị: ")
+    add_bullet_1(doc, "Danh mục Lĩnh vực nghiên cứu (LinhVuc): Quản lý 06 nhóm lĩnh vực trọng điểm (mã code LV-CNTT đến LV-XHNV, tên lĩnh vực, mô tả chuyên môn, từ khóa đặc trưng và trạng thái hoạt động).", bold_prefix="Danh mục 1: ")
+    add_bullet_1(doc, "Danh mục Loại công trình (LoaiCongTrinh): Quản lý mã loại, tên loại công trình chi tiết thuộc 03 nhóm chính và định mức giờ chuẩn nghiên cứu khoa học quy đổi.", bold_prefix="Danh mục 2: ")
+    add_bullet_1(doc, "Danh mục Tạp chí / Hội thảo hợp lệ (TapChiHopLe): Quản lý tên tạp chí, chỉ số chuẩn quốc tế ISSN, mức xếp hạng (WoS/Scopus Q1–Q4, HĐGSNN) và cờ đánh dấu mức độ uy tín (uyTin = 1 hợp lệ / uyTin = 0 cảnh báo ngừng chỉ mục hoặc săn mồi).", bold_prefix="Danh mục 3: ")
+    add_bullet_1(doc, "Danh mục Tác giả (DanhMucTacGia): Quản lý định danh nhà khoa học ẩn danh chuẩn mực (Mã tác giả, Học hàm/Học vị, Họ tên chuẩn hóa, Email, Đơn vị công tác, Lĩnh vực chính và mã ORCID).", bold_prefix="Danh mục 4: ")
+    add_bullet_1(doc, "Toàn bộ 04 danh mục hỗ trợ đầy đủ thao tác Thêm mới, Chỉnh sửa và Bật/Tắt trạng thái hiển thị (trangThai = 1/0) giúp mở rộng linh hoạt theo thời gian mà không phá vỡ toàn vẹn khóa ngoại lịch sử.", bold_prefix="Quy chuẩn quản trị: ")
 
-    add_h2(doc, "2.2.3. Phân hệ 3: Quy trình 5 bước xét duyệt tính hợp lệ và lưu vết lịch sử")
-    add_body(doc, "Quy trình xét duyệt được thiết kế chuẩn hóa và chặt chẽ theo 5 bước tuần tự:")
-    add_bullet_1(doc, "Bước 1: Tiếp nhận hồ sơ (Trạng thái: 'Chờ duyệt' - Pending) - Hồ sơ do giảng viên nộp được đưa vào hàng đợi tiếp nhận chung.", bold_prefix="Bước 1: ")
-    add_bullet_1(doc, "Bước 2: Rà soát điều kiện hợp lệ sơ bộ (Trạng thái: 'Đang xử lý' - Processing) - Cán bộ QLKH đối chiếu hồ sơ với các quy định hành chính.", bold_prefix="Bước 2: ")
-    add_bullet_1(doc, "Bước 3: Phản hồi và Bổ sung thông tin (Trạng thái: 'Cần bổ sung' - Revision Requested) - Nếu hồ sơ thiếu minh chứng, cán bộ gửi yêu cầu kèm ghi chú lý do rõ ràng; giảng viên cập nhật lại hồ sơ mà không bị hủy bỏ lượt nộp.", bold_prefix="Bước 3: ")
-    add_bullet_1(doc, "Bước 4: Đánh giá hợp lệ / Không hợp lệ (Trạng thái: 'Đã duyệt' - Approved hoặc 'Từ chối' - Rejected) - Hội đồng chuyên môn xác nhận kết quả thẩm định.", bold_prefix="Bước 4: ")
-    add_bullet_1(doc, "Bước 5: Hoàn tất nghiệm thu và Lưu trữ (Trạng thái: 'Đã nghiệm thu' - Archived/Finalized) - Hồ sơ chính thức được ghi nhận giờ chuẩn NCKH và đưa vào kho dữ liệu thành tích học thuật của Nhà trường.", bold_prefix="Bước 5: ")
-    add_bullet_1(doc, "Hệ thống tự động ghi nhật ký lưu vết (Audit Log) bất biến cho từng hành động thay đổi trạng thái, ghi nhận chính xác thời gian (timestamp), người thực hiện (actor) và nội dung ghi chú.", bold_prefix="Lưu vết kiểm toán: ")
+    add_h2(doc, "2.2.3. Phân hệ 3: Quy trình 5 bước xét duyệt tính hợp lệ, Lưu vết và Thông báo")
+    add_body(doc, "Quy trình thẩm định tính hợp lệ của hồ sơ được thiết kế khép kín theo 5 bước nghiệp vụ gắn với 5 trạng thái chuẩn hóa trong CSDL ('Chờ xét duyệt', 'Đang xét duyệt', 'Yêu cầu bổ sung', 'Đã duyệt', 'Từ chối'):")
+    add_bullet_1(doc, "Bước 1 – Nộp & Phân tích tự động (Trạng thái khởi tạo: 'Chờ xét duyệt'): Tác giả gửi hồ sơ; hệ thống chạy tự động pipeline phân loại PhoBERT/SVM, chấm điểm rủi ro R_i, xếp vào Hàng đợi ưu tiên và phát thông báo thời gian thực tới tất cả Cán bộ xét duyệt.", bold_prefix="Bước 1: ")
+    add_bullet_1(doc, "Bước 2 – Tiếp nhận & Rà soát sơ bộ (Trạng thái: 'Đang xét duyệt'): Cán bộ Phòng QLKH tiếp nhận hồ sơ từ hàng đợi ưu tiên, kiểm tra tệp minh chứng PDF trực tuyến và đối chiếu các cảnh báo AI.", bold_prefix="Bước 2: ")
+    add_bullet_1(doc, "Bước 3 – Phản hồi chỉnh sửa, bổ sung (Trạng thái nhánh: 'Yêu cầu bổ sung'): Khi hồ sơ thiếu minh chứng hoặc khai sai thông tin, cán bộ chuyển trạng thái 'Yêu cầu bổ sung' kèm ý kiến cụ thể; tác giả nhận thông báo tức thời để chỉnh sửa và nộp lại ngay trên mã hồ sơ gốc.", bold_prefix="Bước 3: ")
+    add_bullet_1(doc, "Bước 4 – Thẩm định chuyên môn & Hiệu chỉnh nhãn AI: Cán bộ/Hội đồng xác nhận nhãn gợi ý của PhoBERT hoặc điều chỉnh lại lĩnh vực/loại công trình thực tế (lưu vào PhanHoiAI).", bold_prefix="Bước 4: ")
+    add_bullet_1(doc, "Bước 5 – Phê duyệt quyết định cuối cùng & Lưu vết (Trạng thái kết thúc: 'Đã duyệt' hoặc 'Từ chối'): Ghi nhận kết quả chính thức để tính giờ chuẩn NCKH, ghi bản ghi bất biến vào LichSuXetDuyet và gửi thông báo kết quả về hộp thư thông báo (/thong-bao) của tác giả.", bold_prefix="Bước 5: ")
 
     add_h2(doc, "2.2.4. Phân hệ 4: Tra cứu, lọc đa tiêu chí và kết xuất báo cáo thống kê")
     add_bullet_1(doc, "Bộ lọc tìm kiếm mạnh mẽ: cho phép tra cứu kết hợp đồng thời theo Từ khóa (trong tên hoặc tóm tắt), Tác giả, Đơn vị công tác, Lĩnh vực chuyên ngành, Nhóm loại công trình, Năm công bố, Trạng thái thẩm định, và Mức độ cảnh báo rủi ro AI.", bold_prefix="Lọc đa tiêu chí: ")
@@ -106,31 +104,31 @@ def add_chuong_2(doc, helpers):
     add_bullet_1(doc, "Thời gian tải trang ban đầu dưới 1.5 giây; thời gian phản hồi của các thao tác lọc, tìm kiếm và duyệt hồ sơ dưới 150ms; thời gian suy luận (Inference Time) của mô hình PhoBERT dưới 120ms/hồ sơ trên phần cứng tiêu chuẩn.", bold_prefix="Yêu cầu hiệu năng (Performance): ")
     add_bullet_1(doc, "Giao diện hoàn toàn bằng tiếng Việt, thiết kế thích ứng (Responsive) chuẩn Bootstrap 5, tối ưu hóa công thái học trải nghiệm người dùng, tương thích hoàn hảo trên các trình duyệt hiện đại (Chrome, Edge, Firefox, Safari).", bold_prefix="Tính khả dụng (Usability): ")
     add_bullet_1(doc, "Độ sẵn sàng hệ thống đạt tối thiểu 99.5%, cơ chế sao lưu cơ sở dữ liệu định kỳ tự động, tính toàn vẹn khóa ngoại được thực thi nghiêm ngặt trong SQLite 3 (PRAGMA foreign_keys = ON).", bold_prefix="Độ tin cậy (Reliability): ")
-    add_bullet_1(doc, "Mã hóa mật khẩu bằng thuật toán băm an toàn Werkzeug PBKDF2-HMAC-SHA256; bảo vệ chống tấn công CSRF (Cross-Site Request Forgery) trên mọi biểu mẫu web; kiểm tra và lọc sạch dữ liệu đầu vào chống SQL Injection và XSS.", bold_prefix="Bảo mật và An toàn (Security): ")
-    add_bullet_1(doc, "Kiến trúc mô-đun hóa cao, dễ dàng mở rộng quy mô dữ liệu lên hàng chục nghìn hồ sơ hoặc chuyển đổi hệ quản trị CSDL sang PostgreSQL/MySQL khi cần nâng cấp cấp cụm trường.", bold_prefix="Khả năng mở rộng (Scalability): ")
+    add_bullet_1(doc, "Mã hóa mật khẩu bằng thuật toán băm an toàn Werkzeug Scrypt/PBKDF2 kết hợp chính sách mật khẩu mạnh (tối thiểu 8 ký tự gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt); kiểm soát RBAC đối với mọi tệp minh chứng đính kèm; lọc sạch dữ liệu đầu vào chống SQL Injection (Parameterized Queries) và XSS.", bold_prefix="Bảo mật và An toàn (Security): ")
+    add_bullet_1(doc, "Kiến trúc mô-đun hóa cao, đóng gói ngoại tuyến toàn bộ tài nguyên giao diện (Offline-ready Vendor Assets) và hỗ trợ chuyển đổi linh hoạt tầng CSDL giữa SQLite 3 và Microsoft SQL Server thông qua cấu hình db_config.py.", bold_prefix="Khả năng mở rộng (Scalability): ")
 
     # 2.4 BIỂU ĐỒ USE CASE VÀ ĐẶC TẢ
     add_h1(doc, "2.4. BIỂU ĐỒ USE CASE VÀ ĐẶC TẢ USE CASE CHÍNH")
-    add_body(doc, "Dưới đây là Biểu đồ Use Case tổng thể mô tả mối quan hệ tương tác giữa 04 nhóm tác nhân người dùng với các phân hệ chức năng cốt lõi của hệ thống:")
+    add_body(doc, "Dưới đây là Biểu đồ Use Case tổng thể mô tả mối quan hệ tương tác giữa 03 vai trò người dùng hệ thống với các nhóm chức năng nghiệp vụ và phân hệ Trí tuệ Nhân tạo:")
 
     add_figure_custom(doc, "images/hinh_usecase.png", 2,
                       "Biểu đồ Use Case tổng thể hệ thống quản lý hồ sơ KH&CN", width_cm=14.5)
 
     add_h2(doc, "2.4.1. Đặc tả Use Case UC01: Khai báo hồ sơ KH&CN trực tuyến")
-    add_bullet_1(doc, "Giảng viên / Nhà nghiên cứu (đã đăng nhập tài khoản hợp lệ).", bold_prefix="Tác nhân: ")
-    add_bullet_1(doc, "Giảng viên chọn 'Khai báo hồ sơ mới' -> Chọn nhóm loại công trình -> Nhập tên đề tài, tóm tắt, từ khóa, tác giả, năm công bố -> Hệ thống kích hoạt Live AI Preview hiển thị gợi ý Lĩnh vực nghiên cứu kèm % tin cậy -> Giảng viên xác nhận hoặc điều chỉnh -> Đính kèm tệp PDF minh chứng -> Nhấn 'Nộp hồ sơ'.", bold_prefix="Luồng sự kiện chính: ")
-    add_bullet_1(doc, "Nếu tệp đính kèm vượt quá 25MB hoặc sai định dạng, hệ thống hiển thị thông báo lỗi và yêu cầu chọn lại tệp tin hợp lệ.", bold_prefix="Luồng sự kiện ngoại lệ: ")
-    add_bullet_1(doc, "Hồ sơ được tạo mới trong CSDL ở trạng thái 'Chờ duyệt', Điểm rủi ro ban đầu được tự động tính toán, tạo bản ghi Audit Log đầu tiên.", bold_prefix="Hậu điều kiện: ")
+    add_bullet_1(doc, "Giảng viên / Tác giả nghiên cứu (TacGia – đã xác thực phiên đăng nhập).", bold_prefix="Tác nhân: ")
+    add_bullet_1(doc, "Tác giả mở màn hình 'Khai báo mới' (/hoso/them-moi) -> Chọn loại công trình -> Nhập tiêu đề, tóm tắt, từ khóa, nhóm tác giả, đơn vị chủ trì -> Tiến trình Live AI Preview tự động gọi PhoBERT hiển thị gợi ý Lĩnh vực nghiên cứu và Nhóm loại công trình kèm độ tin cậy (%) -> Tác giả áp dụng gợi ý hoặc chọn thủ công -> Đính kèm tệp minh chứng PDF -> Nhấn 'Lưu & Gửi xét duyệt'.", bold_prefix="Luồng sự kiện chính: ")
+    add_bullet_1(doc, "Nếu tệp đính kèm vượt quá 16MB hoặc sai định dạng cho phép, hệ thống cảnh báo tức thời và giữ nguyên dữ liệu biểu mẫu để người dùng chọn lại tệp hợp lệ.", bold_prefix="Luồng sự kiện ngoại lệ: ")
+    add_bullet_1(doc, "Hồ sơ được cấp mã định danh tự động (HS-2026-xxxx) ở trạng thái 'Chờ xét duyệt', Điểm rủi ro R_i được tính toán đầy đủ và thông báo mới được đẩy tới hộp thư của đội ngũ Cán bộ xét duyệt.", bold_prefix="Hậu điều kiện: ")
 
-    add_h2(doc, "2.4.2. Đặc tả Use Case UC02: Xét duyệt hồ sơ theo quy trình 5 bước")
-    add_bullet_1(doc, "Cán bộ Phòng QLKH, Lãnh đạo Đơn vị.", bold_prefix="Tác nhân: ")
-    add_bullet_1(doc, "Cán bộ truy cập Danh sách hồ sơ cần duyệt -> Chọn hồ sơ ở đầu Hàng đợi ưu tiên -> Xem chi tiết thông tin, tệp minh chứng và bảng phân tích rủi ro AI -> Chọn hành động chuyển bước: 'Tiếp nhận' (Bước 2), 'Yêu cầu bổ sung' (Bước 3), hoặc 'Phê duyệt hợp lệ' (Bước 4) -> Nhập nội dung biên bản/ghi chú -> Nhấn 'Xác nhận'.", bold_prefix="Luồng sự kiện chính: ")
-    add_bullet_1(doc, "Nếu chọn 'Yêu cầu bổ sung', hệ thống yêu cầu bắt buộc phải nhập lý do cụ thể gửi thông báo cho giảng viên.", bold_prefix="Luồng sự kiện nhánh: ")
-    add_bullet_1(doc, "Trạng thái hồ sơ được cập nhật tức thì, hiển thị trên giao diện theo dõi tiến độ của giảng viên.", bold_prefix="Hậu điều kiện: ")
+    add_h2(doc, "2.4.2. Đặc tả Use Case UC02: Xét duyệt hồ sơ theo quy trình 5 bước và gửi thông báo")
+    add_bullet_1(doc, "Cán bộ Phòng QLKH / Hội đồng xét duyệt (CanBo), Quản trị viên (Admin).", bold_prefix="Tác nhân: ")
+    add_bullet_1(doc, "Cán bộ mở Bảng xét duyệt ưu tiên -> Chọn hồ sơ có điểm rủi ro cao ở đầu hàng đợi -> Nhấn 'Mở PDF' xem trước trực tuyến tệp minh chứng và đối chiếu bảng phân tích bất thường AI -> Xác nhận hoặc điều chỉnh nhãn lĩnh vực AI -> Chọn trạng thái mới ('Đang xét duyệt', 'Yêu cầu bổ sung', 'Đã duyệt' hoặc 'Từ chối') kèm ý kiến thẩm định -> Nhấn 'Cập nhật xét duyệt'.", bold_prefix="Luồng sự kiện chính: ")
+    add_bullet_1(doc, "Khi chuyển sang 'Yêu cầu bổ sung' hoặc 'Từ chối', cán bộ ghi rõ nội dung cần hoàn thiện để tác giả nắm bắt chính xác căn cứ điều chỉnh.", bold_prefix="Luồng sự kiện nhánh: ")
+    add_bullet_1(doc, "Trạng thái hồ sơ được cập nhật, bản ghi bất biến được thêm vào bảng LichSuXetDuyet, đồng thời bản ghi ThongBao được khởi tạo tự động gửi tới người nộp hồ sơ.", bold_prefix="Hậu điều kiện: ")
 
-    add_h2(doc, "2.4.3. Đặc tả Use Case UC03: Phân tích AI và phát hiện cảnh báo rủi ro")
-    add_bullet_1(doc, "Cán bộ Phòng QLKH, Quản trị viên hệ thống.", bold_prefix="Tác nhân: ")
-    add_bullet_1(doc, "Hệ thống tự động kích hoạt tiến trình trích xuất đặc trưng văn bản, gọi đồng thời mô hình PhoBERT và pipeline phát hiện bất thường -> So khớp mã ISSN với danh mục tạp chí uy tín và tạp chí săn mồi -> Tính toán Cosine Similarity phát hiện trùng lặp -> Chạy Isolation Forest và Deep Autoencoder -> Tổng hợp Điểm rủi ro R_i -> Gắn nhãn màu cảnh báo và xuất chi tiết vi phạm lên màn hình thẩm định.", bold_prefix="Luồng sự kiện chính: ")
+    add_h2(doc, "2.4.3. Đặc tả Use Case UC03: Phân tích AI đa nhiệm và phát hiện cảnh báo rủi ro")
+    add_bullet_1(doc, "Động cơ KHCNAIEngine (tự động khi nộp/cập nhật hồ sơ) hoặc Cán bộ / Quản trị viên kích hoạt kiểm định.", bold_prefix="Tác nhân: ")
+    add_bullet_1(doc, "Hệ thống hợp nhất chuỗi văn bản chuẩn hóa và tách từ ghép tiếng Việt (ViTokenizer) -> Chạy đồng thời mô hình chính PhoBERT đa nhiệm và mô hình đối chứng TF-IDF + LinearSVC -> Đối chiếu uy tín tạp chí ISSN, đo độ tương đồng Cosine TF-IDF với kho hồ sơ hiện hữu, phân tích đồ thị NetworkX, chạy thuật toán Isolation Forest và mô hình Deep Autoencoder -> Hợp nhất Điểm rủi ro R_i và xuất danh sách cảnh báo chi tiết dạng JSON lên giao diện thẩm định.", bold_prefix="Luồng sự kiện chính: ")
 
     # 2.5 QUY TRÌNH NGHIỆP VỤ 5 BƯỚC VÀ PHÂN TÍCH LỚP BCE
     add_h1(doc, "2.5. QUY TRÌNH NGHIỆP VỤ XÉT DUYỆT HỒ SƠ 5 BƯỚC VÀ PHÂN TÍCH LỚP BCE")
@@ -139,15 +137,15 @@ def add_chuong_2(doc, helpers):
     add_figure_custom(doc, "images/hinh1_quytrinh_5buoc.png", 2,
                       "Quy trình nghiệp vụ 5 bước xét duyệt tính hợp lệ của hồ sơ KH&CN", width_cm=14.5)
 
-    add_body(doc, "Đặc điểm ưu việt nổi bật của quy trình là nhánh xử lý 'Yêu cầu bổ sung' tại Bước 3: khi phát hiện thiếu minh chứng hoặc thông tin kê khai chưa rõ ràng, chuyên viên không cần phải từ chối hủy hồ sơ (khiến giảng viên phải nhập lại từ đầu), mà có thể yêu cầu bổ sung kèm lời nhắn chi tiết, giúp tiết kiệm thời gian cho cả hai bên.")
-    add_body(doc, "Nhằm phân rã rõ ràng ranh giới giữa giao diện người dùng, logic xử lý nghiệp vụ và thực thể dữ liệu, hệ thống áp dụng mẫu kiến trúc phân tích lớp Biên - Điều khiển - Thực thể (Boundary - Control - Entity - BCE). Sơ đồ BCE cho chức năng Xét duyệt hồ sơ và Phân tích AI được thể hiện trong hình sau:")
+    add_body(doc, "Đặc điểm ưu việt nổi bật của quy trình là nhánh xử lý 'Yêu cầu bổ sung' kết hợp thông báo hai chiều tại Bước 3: khi phát hiện thiếu minh chứng hoặc thông tin kê khai chưa đầy đủ, chuyên viên yêu cầu bổ sung kèm ghi chú rõ ràng để giảng viên cập nhật và gửi duyệt lại ngay trên cùng một hồ sơ mà không phải kê khai lại từ đầu.")
+    add_body(doc, "Nhằm phân rã rõ ràng ranh giới giữa giao diện người dùng, logic xử lý nghiệp vụ và thực thể dữ liệu, hệ thống áp dụng mẫu kiến trúc phân tích lớp Biên - Điều khiển - Thực thể (Boundary - Control - Entity - BCE). Sơ đồ BCE của hệ thống được thể hiện trong hình sau:")
 
     add_figure_custom(doc, "images/hinh_bce.png", 2,
                       "Sơ đồ phân tích lớp Biên - Điều khiển - Thực thể (BCE) cho chức năng Xét duyệt và Phân tích AI", width_cm=14.5)
 
-    add_body(doc, "Trong mô hình BCE:")
-    add_bullet_1(doc, "Lớp Giao diện (Boundary): Bao gồm các màn hình tương tác người dùng như ProfileSubmissionForm, ReviewDetailView, AICenterPanel, tiếp nhận yêu cầu từ người dùng và trình bày dữ liệu phản hồi trực quan.", bold_prefix="Boundary: ")
-    add_bullet_1(doc, "Lớp Điều khiển (Control): Gồm ProfileWorkflowController, AIInferenceEngine, AnomalyDetectionController, chịu trách nhiệm điều phối luồng nghiệp vụ, kiểm tra ràng buộc phân quyền, gọi thuật toán AI và tính toán điểm rủi ro.", bold_prefix="Control: ")
-    add_bullet_1(doc, "Lớp Thực thể (Entity): Gồm các bảng thực thể cơ sở dữ liệu như ScientificProfile, CatalogItem, AuditLog, AnomalyReport, ánh xạ trực tiếp và lưu trữ trạng thái dữ liệu một cách nhất quán.", bold_prefix="Entity: ")
+    add_body(doc, "Trong mô hình BCE của hệ thống:")
+    add_bullet_1(doc, "Lớp Giao diện (Boundary Classes): Bao gồm các khuôn mẫu giao diện tương tác người dùng như AuthView (login.html, register.html), DashboardView (dashboard.html), HoSoListView (hoso_list.html), HoSoFormView (hoso_form.html), HoSoDetailView (hoso_detail.html), CatalogManageView (catalogs.html) và AICenterView (ai_center.html).", bold_prefix="Boundary: ")
+    add_bullet_1(doc, "Lớp Điều khiển (Control Classes): Gồm AuthRBACController, HoSoWorkflowController, CatalogCRUDController (trong app.py), KHCNAIEngine (ai_engine.py), PhoBERTClassifier (phobert_finetune.py), ModelBenchmark (model_benchmark.py) và ReportingService (reporting_service.py), điều phối toàn bộ luồng xét duyệt, kiểm tra phân quyền, suy luận AI và kết xuất báo cáo.", bold_prefix="Control: ")
+    add_bullet_1(doc, "Lớp Thực thể (Entity Classes): Ánh xạ trực tiếp tới 10 bảng thực thể chuẩn 3NF trong CSDL gồm NguoiDung, HoSoKHCN, LinhVuc, LoaiCongTrinh, TapChiHopLe, DanhMucTacGia, LichSuXetDuyet, PhanHoiAI, ThucNghiemMoHinhAI và ThongBao.", bold_prefix="Entity: ")
 
     return

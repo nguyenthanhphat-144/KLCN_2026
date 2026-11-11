@@ -194,6 +194,7 @@ def add_bullet_1(doc, text, bold_prefix=None):
     p.paragraph_format.line_spacing = 1.3
     p.paragraph_format.left_indent = Cm(0.8)
     p.paragraph_format.first_line_indent = Cm(-0.5)
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(0.8))
 
     r_dash = p.add_run("–\t")
     r_dash.font.name = "Times New Roman"
@@ -221,6 +222,7 @@ def add_bullet_2(doc, text, bold_prefix=None):
     p.paragraph_format.line_spacing = 1.3
     p.paragraph_format.left_indent = Cm(1.3)
     p.paragraph_format.first_line_indent = Cm(-0.5)
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(1.3))
 
     r_plus = p.add_run("+\t")
     r_plus.font.name = "Times New Roman"
@@ -240,19 +242,110 @@ def add_bullet_2(doc, text, bold_prefix=None):
     r.font.color.rgb = RGBColor(0, 0, 0)
     return p
 
+def omml_inline(xml_content):
+    """Tạo đối tượng m:oMath inline đặt trực tiếp bên trong đoạn văn bản."""
+    return parse_xml(f'<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">{xml_content}</m:oMath>')
+
+def m_r(t):
+    return f'<m:r><m:t>{t}</m:t></m:r>'
+
+def m_sub(base, sub):
+    return f'<m:sSub><m:e><m:r><m:t>{base}</m:t></m:r></m:e><m:sub><m:r><m:t>{sub}</m:t></m:r></m:sub></m:sSub>'
+
+def m_sup(base, sup):
+    return f'<m:sSup><m:e><m:r><m:t>{base}</m:t></m:r></m:e><m:sup><m:r><m:t>{sup}</m:t></m:r></m:sup></m:sSup>'
+
+def m_subsup(base, sub, sup):
+    return f'<m:sSubSup><m:e><m:r><m:t>{base}</m:t></m:r></m:e><m:sub><m:r><m:t>{sub}</m:t></m:r></m:sub><m:sup><m:r><m:t>{sup}</m:t></m:r></m:sup></m:sSubSup>'
+
+def m_frac(num, den):
+    return f'<m:f><m:num><m:r><m:t>{num}</m:t></m:r></m:num><m:den><m:r><m:t>{den}</m:t></m:r></m:den></m:f>'
+
+def m_sqrt(x):
+    return f'<m:rad><m:deg/><m:e><m:r><m:t>{x}</m:t></m:r></m:e></m:rad>'
+
+def m_hat(x):
+    return f'<m:acc><m:accPr><m:chr m:val="&#x0302;"/></m:accPr><m:e><m:r><m:t>{x}</m:t></m:r></m:e></m:acc>'
+
+
+
+def add_body_with_math(doc, items, bold_prefix=None, first_line_indent_cm=0.8):
+    """Thêm đoạn văn bản thân bài có chứa ký hiệu toán học Symbol / OMML inline."""
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.line_spacing = 1.3
+    p.paragraph_format.first_line_indent = Cm(first_line_indent_cm)
+
+    if bold_prefix:
+        r = p.add_run(bold_prefix)
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(13)
+        r.font.bold = True
+        r.font.color.rgb = RGBColor(0, 0, 0)
+
+    for item in items:
+        if isinstance(item, str):
+            r = p.add_run(item)
+            r.font.name = "Times New Roman"
+            r.font.size = Pt(13)
+            r.font.color.rgb = RGBColor(0, 0, 0)
+        else:
+            p._p.append(item)
+    return p
+
+def add_bullet_1_with_math(doc, items, bold_prefix=None):
+    """Thêm gạch đầu dòng cấp 1 có chứa ký hiệu toán học Symbol / OMML inline."""
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.paragraph_format.space_before = Pt(4)
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.line_spacing = 1.3
+    p.paragraph_format.left_indent = Cm(0.8)
+    p.paragraph_format.first_line_indent = Cm(-0.5)
+
+    pPr = p._p.get_or_add_pPr()
+    pPr.append(parse_xml(f'<w:tabs {nsdecls("w")}><w:tab w:val="left" w:pos="454"/></w:tabs>'))
+
+    r_dash = p.add_run("–\t")
+    r_dash.font.name = "Times New Roman"
+    r_dash.font.size = Pt(13)
+    r_dash.font.color.rgb = RGBColor(0, 0, 0)
+
+    if bold_prefix:
+        r = p.add_run(bold_prefix)
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(13)
+        r.font.bold = True
+        r.font.color.rgb = RGBColor(0, 0, 0)
+
+    for item in items:
+        if isinstance(item, str):
+            r = p.add_run(item)
+            r.font.name = "Times New Roman"
+            r.font.size = Pt(13)
+            r.font.color.rgb = RGBColor(0, 0, 0)
+        else:
+            p._p.append(item)
+    return p
+
 def add_omml_equation(doc, math_inner_xml):
-    xml = f"""<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
-      <w:pPr>
-        <w:spacing w:before="120" w:after="120" w:line="312" w:lineRule="auto"/>
-        <w:jc w:val="center"/>
-      </w:pPr>
-      <m:oMathPara>
-        <m:oMath>
-          {math_inner_xml}
-        </m:oMath>
-      </m:oMathPara>
-    </w:p>"""
-    doc._body._element.append(parse_xml(xml))
+    """Thêm công thức toán OMML hiển thị ngay tại vị trí văn bản hiện tại (thay vì đẩy ra cuối tài liệu)."""
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.line_spacing = 1.3
+    p.paragraph_format.left_indent = Cm(0)
+    p.paragraph_format.first_line_indent = Cm(0)
+    math_para_xml = f"""<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+      <m:oMath>
+        {math_inner_xml}
+      </m:oMath>
+    </m:oMathPara>"""
+    p._p.append(parse_xml(math_para_xml))
+    return p
 
 def add_figure_custom(doc, img_rel_path, chapter_idx, caption_text, width_cm=14.5):
     full_path = os.path.join(BASE_DIR, img_rel_path) if not os.path.isabs(img_rel_path) else img_rel_path
@@ -698,7 +791,7 @@ def add_cover_pages(doc):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(8)
     p.paragraph_format.space_after = Pt(12)
-    r = p.add_run("KHÓA LUẬN TỐT NGHIỆP CỬ NHÂN CNTT")
+    r = p.add_run("ĐỒ ÁN CHUYÊN NGÀNH/KHÓA LUẬN TỐT NGHIỆP")
     r.font.name = 'Times New Roman'
     r.font.size = Pt(16)
     r.font.bold = True
@@ -716,41 +809,37 @@ def add_cover_pages(doc):
 
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(2)
-    p.paragraph_format.space_after = Pt(16)
-    r = p.add_run("(Mã đề tài: CNTT-KLCN001 | Định hướng: Tích hợp Trí tuệ Nhân tạo)")
-    r.font.name = 'Times New Roman'
-    r.font.size = Pt(12)
-    r.font.italic = True
-    r.font.color.rgb = RGBColor(0, 0, 0)
-
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(4)
     p.paragraph_format.space_after = Pt(24)
-    r = p.add_run("Chuyên ngành: CÔNG NGHỆ THÔNG TIN")
+    r = p.add_run("Ngành: <CÔNG NGHỆ THÔNG TIN>")
     r.font.name = 'Times New Roman'
     r.font.size = Pt(14)
     r.font.bold = True
     r.font.color.rgb = RGBColor(0, 0, 0)
 
     p_info = doc.add_paragraph()
-    p_info.paragraph_format.left_indent = Cm(4.5)
+    p_info.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_info.paragraph_format.space_before = Pt(6)
     p_info.paragraph_format.space_after = Pt(4)
     p_info.paragraph_format.line_spacing = 1.3
-    r = p_info.add_run("SINH VIÊN THỰC HIỆN:\n")
+    r = p_info.add_run("SINH VIÊN THỰC HIỆN:")
     r.font.name = 'Times New Roman'
     r.font.size = Pt(13)
     r.font.bold = True
     r.font.color.rgb = RGBColor(0, 0, 0)
-    students = [
-        ("1. Nguyễn Thành Phát", "MSSV: 201230641", "Lớp: 14DHTH11"),
-        ("2. Lê Thanh Phong", "MSSV: 2001230669", "Lớp: 14DHTH10"),
-        ("3. Nguyễn Thành Tài", "MSSV: 2001230767", "Lớp: 14DHTH13"),
+
+    student_lines = [
+        "MSSV: 2001230641 – Nguyễn Thành Phát– Lớp: 14DHTH11",
+        "MSSV: 2001230669 – Lê Thanh Phong –  Lớp: 14DHTH10",
+        "MSSV:2001230767 – Nguyễn Thành Tài –  Lớp: 14DHTH13\n"
     ]
-    for name, mssv, lop in students:
-        r = p_info.add_run(f"   {name} – {mssv} – {lop}\n")
+    for s_line in student_lines:
+        p_st = doc.add_paragraph()
+        p_st.paragraph_format.left_indent = Cm(4.5)
+        p_st.paragraph_format.space_before = Pt(2)
+        p_st.paragraph_format.space_after = Pt(2)
+        p_st.paragraph_format.line_spacing = 1.3
+        r = p_st.add_run(s_line)
         r.font.name = 'Times New Roman'
         r.font.size = Pt(12.5)
         r.font.color.rgb = RGBColor(0, 0, 0)
@@ -759,10 +848,10 @@ def add_cover_pages(doc):
     p_date.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_date.paragraph_format.space_before = Pt(36)
     p_date.paragraph_format.space_after = Pt(10)
-    r = p_date.add_run("TP. HỒ CHÍ MINH, THÁNG 10 NĂM 2026")
+    r = p_date.add_run("TP. HỒ CHÍ MINH, tháng 11 năm 2026")
     r.font.name = 'Times New Roman'
-    r.font.size = Pt(13)
-    r.font.bold = True
+    r.font.size = Pt(14)
+    r.font.bold = False
     r.font.color.rgb = RGBColor(0, 0, 0)
 
     doc.add_page_break()
@@ -805,7 +894,7 @@ def add_cover_pages(doc):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(8)
     p.paragraph_format.space_after = Pt(12)
-    r = p.add_run("KHÓA LUẬN TỐT NGHIỆP CỬ NHÂN CNTT")
+    r = p.add_run("ĐỒ ÁN CHUYÊN NGÀNH/KHÓA LUẬN TỐT NGHIỆP")
     r.font.name = 'Times New Roman'
     r.font.size = Pt(16)
     r.font.bold = True
@@ -832,32 +921,38 @@ def add_cover_pages(doc):
     r.font.color.rgb = RGBColor(0, 0, 0)
 
     p_gv = doc.add_paragraph()
-    p_gv.paragraph_format.left_indent = Cm(4.5)
+    p_gv.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_gv.paragraph_format.space_before = Pt(4)
     p_gv.paragraph_format.space_after = Pt(14)
     p_gv.paragraph_format.line_spacing = 1.3
-    r = p_gv.add_run("GIẢNG VIÊN HƯỚNG DẪN:\n")
+    r = p_gv.add_run("GIẢNG VIÊN HƯỚNG DẪN:")
     r.font.name = 'Times New Roman'
     r.font.size = Pt(13)
     r.font.bold = True
     r.font.color.rgb = RGBColor(0, 0, 0)
-    r = p_gv.add_run("   ThS. BÙI CÔNG DANH (Khoa Công nghệ Thông tin – HUIT)\n   Email: danhbc@huit.edu.vn | Điện thoại: 0936598931")
+    r = p_gv.add_run("ThS. BÙI CÔNG DANH")
     r.font.name = 'Times New Roman'
     r.font.size = Pt(12)
     r.font.color.rgb = RGBColor(0, 0, 0)
 
     p_info2 = doc.add_paragraph()
-    p_info2.paragraph_format.left_indent = Cm(4.5)
+    p_info2.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_info2.paragraph_format.space_before = Pt(4)
     p_info2.paragraph_format.space_after = Pt(4)
     p_info2.paragraph_format.line_spacing = 1.3
-    r = p_info2.add_run("SINH VIÊN THỰC HIỆN:\n")
+    r = p_info2.add_run("SINH VIÊN THỰC HIỆN:")
     r.font.name = 'Times New Roman'
     r.font.size = Pt(13)
     r.font.bold = True
     r.font.color.rgb = RGBColor(0, 0, 0)
-    for name, mssv, lop in students:
-        r = p_info2.add_run(f"   {name} – {mssv} – {lop}\n")
+
+    for s_line in student_lines:
+        p_st = doc.add_paragraph()
+        p_st.paragraph_format.left_indent = Cm(4.5)
+        p_st.paragraph_format.space_before = Pt(2)
+        p_st.paragraph_format.space_after = Pt(2)
+        p_st.paragraph_format.line_spacing = 1.3
+        r = p_st.add_run(s_line)
         r.font.name = 'Times New Roman'
         r.font.size = Pt(12.5)
         r.font.color.rgb = RGBColor(0, 0, 0)
@@ -866,10 +961,10 @@ def add_cover_pages(doc):
     p_date2.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_date2.paragraph_format.space_before = Pt(30)
     p_date2.paragraph_format.space_after = Pt(10)
-    r = p_date2.add_run("TP. HỒ CHÍ MINH, THÁNG 10 NĂM 2026")
+    r = p_date2.add_run("TP. HỒ CHÍ MINH, tháng 11 năm 2026")
     r.font.name = 'Times New Roman'
-    r.font.size = Pt(13)
-    r.font.bold = True
+    r.font.size = Pt(14)
+    r.font.bold = False
     r.font.color.rgb = RGBColor(0, 0, 0)
 
 def add_front_matter_sections(doc):
@@ -885,33 +980,11 @@ def add_front_matter_sections(doc):
     add_body(doc, "Các số liệu khảo sát, kết quả thực nghiệm mô hình trí tuệ nhân tạo (PhoBERT, LinearSVC, Isolation Forest, Deep Autoencoder, NetworkX) và toàn bộ mã nguồn chương trình ứng dụng web được trình bày trong bản báo cáo này hoàn toàn trung thực, khách quan và được nhóm tự tay thiết kế, cài đặt, kiểm thử nghiêm ngặt tại Trường Đại học Công Thương TP. Hồ Chí Minh.")
     add_body(doc, "Tất cả các tài liệu, ấn phẩm khoa học, thuật toán và thư viện mã nguồn mở kế thừa đều được trích dẫn nguồn gốc xuất xứ rõ ràng theo đúng chuẩn mực liêm chính học thuật quốc tế. Chúng tôi hoàn toàn chịu mọi trách nhiệm trước Hội đồng chấm khóa luận tốt nghiệp, Ban Chủ nhiệm Khoa Công nghệ Thông tin và Nhà trường nếu có bất kỳ hành vi sao chép hay gian lận học thuật nào xảy ra.")
 
-    p_sig = doc.add_paragraph()
-    p_sig.paragraph_format.left_indent = Cm(8.5)
-    p_sig.paragraph_format.space_before = Pt(20)
-    p_sig.paragraph_format.space_after = Pt(4)
-    r = p_sig.add_run("TP. Hồ Chí Minh, ngày 19 tháng 10 năm 2026\n")
-    r.font.name = 'Times New Roman'
-    r.font.size = Pt(12.5)
-    r.font.italic = True
-    r.font.color.rgb = RGBColor(0, 0, 0)
-    r = p_sig.add_run("Đại diện nhóm sinh viên thực hiện\n\n\n\n")
-    r.font.name = 'Times New Roman'
-    r.font.size = Pt(13)
-    r.font.bold = True
-    r.font.color.rgb = RGBColor(0, 0, 0)
-    r = p_sig.add_run("Nguyễn Thành Phát – Lê Thanh Phong – Nguyễn Thành Tài")
-    r.font.name = 'Times New Roman'
-    r.font.size = Pt(12)
-    r.font.bold = True
-    r.font.color.rgb = RGBColor(0, 0, 0)
-
     # 2. LỜI CẢM ƠN
     add_chapter_title(doc, "LỜI CẢM ƠN")
     add_body(doc, "Để hoàn thành khóa luận tốt nghiệp đại học này một cách trọn vẹn và đạt chất lượng cao, nhóm chúng tôi đã nhận được sự quan tâm, động viên và hỗ trợ vô cùng to lớn từ quý Thầy Cô, gia đình và bạn bè.")
     add_body(doc, "Trước hết, chúng tôi xin bày tỏ lòng biết ơn sâu sắc nhất tới Ban Giám hiệu Trường Đại học Công Thương TP. Hồ Chí Minh (HUIT) và quý Thầy Cô Khoa Công nghệ Thông tin đã tận tình giảng dạy, truyền đạt những nền tảng tri thức vững chắc về khoa học máy tính, kỹ thuật phần mềm, cơ sở dữ liệu và trí tuệ nhân tạo trong suốt những năm tháng học tập tại giảng đường đại học.")
-    add_body(doc, "Đặc biệt, nhóm chúng tôi xin gửi lời cảm ơn chân thành và sâu sắc nhất tới Thầy hướng dẫn ThS. Bùi Công Danh. Trong suốt quá trình thực hiện đề tài từ Tuần 1 đến Tuần 12, Thầy đã luôn định hướng khoa học chuẩn xác, truyền cảm hứng nghiên cứu, tận tình góp ý và kiểm duyệt từng giải thuật, từng chức năng hệ thống để nhóm hoàn thiện sản phẩm một cách chỉn chu và thiết thực nhất.")
-    add_body(doc, "Nhóm cũng xin chân thành cảm ơn các Thầy Cô cán bộ Phòng Quản lý Khoa học và các Giảng viên tại HUIT đã nhiệt tình tham gia trả lời phiếu khảo sát hiện trạng, cung cấp các biểu mẫu nghiệp vụ thực tế và dữ liệu mẫu quý báu để nhóm thử nghiệm mô hình phân loại và phát hiện bất thường.")
-    add_body(doc, "Sau cùng, chúng tôi xin gửi lời tri ân vô hạn đến Cha Mẹ và Gia đình – điểm tựa tinh thần vững chắc luôn là nguồn động lực to lớn giúp chúng tôi vượt qua mọi khó khăn trong suốt chặng đường học tập.")
+    add_body(doc, "Đặc biệt, nhóm chúng tôi xin gửi lời cảm ơn chân thành và sâu sắc nhất tới Thầy hướng dẫn ThS. Bùi Công Danh. Trong suốt quá trình thực hiện đề tài. Thầy đã luôn định hướng khoa học chuẩn xác, truyền cảm hứng nghiên cứu, tận tình góp ý và kiểm duyệt từng giải thuật, từng chức năng hệ thống để nhóm hoàn thiện sản phẩm một cách chỉn chu và thiết thực nhất.")
 
     # 3. NHẬN XÉT CỦA GIẢNG VIÊN HƯỚNG DẪN
     add_chapter_title(doc, "NHẬN XÉT CỦA GIẢNG VIÊN HƯỚNG DẪN")
@@ -925,47 +998,27 @@ def add_front_matter_sections(doc):
         r = p_dot.add_run()
         r.add_tab()
 
-    p_gv_sig = doc.add_paragraph()
-    p_gv_sig.paragraph_format.left_indent = Cm(8.5)
-    p_gv_sig.paragraph_format.space_before = Pt(20)
-    p_gv_sig.paragraph_format.space_after = Pt(4)
-    r = p_gv_sig.add_run("TP. Hồ Chí Minh, ngày ... tháng 10 năm 2026\n")
-    r.font.name = 'Times New Roman'
-    r.font.size = Pt(12.5)
-    r.font.italic = True
-    r.font.color.rgb = RGBColor(0, 0, 0)
-    r = p_gv_sig.add_run("GIẢNG VIÊN HƯỚNG DẪN\n(Ký và ghi rõ họ tên)\n\n\n\n")
+    p_gv_sig1 = doc.add_paragraph()
+    p_gv_sig1.paragraph_format.left_indent = Cm(8.5)
+    p_gv_sig1.paragraph_format.space_before = Pt(20)
+    p_gv_sig1.paragraph_format.space_after = Pt(2)
+    r = p_gv_sig1.add_run("GIẢNG VIÊN HƯỚNG DẪN")
     r.font.name = 'Times New Roman'
     r.font.size = Pt(13)
     r.font.bold = True
     r.font.color.rgb = RGBColor(0, 0, 0)
-    r = p_gv_sig.add_run("ThS. BÙI CÔNG DANH")
+
+    p_gv_sig2 = doc.add_paragraph()
+    p_gv_sig2.paragraph_format.left_indent = Cm(8.5)
+    p_gv_sig2.paragraph_format.space_before = Pt(2)
+    p_gv_sig2.paragraph_format.space_after = Pt(4)
+    r = p_gv_sig2.add_run("(Ký và ghi rõ họ tên)\n\n\n")
     r.font.name = 'Times New Roman'
-    r.font.size = Pt(12.5)
-    r.font.bold = True
+    r.font.size = Pt(12)
+    r.font.italic = True
     r.font.color.rgb = RGBColor(0, 0, 0)
 
-    # 4. TÓM TẮT ĐỀ TÀI & ABSTRACT
-    add_chapter_title(doc, "TÓM TẮT ĐỀ TÀI")
-    add_body(doc, "Trong bối cảnh đẩy mạnh chuyển đổi số giáo dục đại học, công tác quản lý hồ sơ Khoa học và Công nghệ (KH&CN) đóng vai trò then chốt trong việc đánh giá năng lực nghiên cứu, quy đổi giờ chuẩn giảng dạy và kiểm định chất lượng cơ sở giáo dục. Tuy nhiên, quy trình rà soát thủ công hiện nay tại các trường đại học đang bộc lộ nhiều hạn chế: thời gian đối chiếu kéo dài, áp lực lớn đối với cán bộ quản lý khoa học, và nguy cơ bỏ sót các hồ sơ khai sai lĩnh vực chuyên ngành, đăng trên tạp chí cảnh báo/ngừng chỉ mục hoặc trùng lặp nội dung nghiên cứu.")
-    add_body(doc, f"Khóa luận tốt nghiệp này tập trung nghiên cứu, thiết kế và xây dựng hoàn chỉnh 'Hệ thống hỗ trợ quản lý hồ sơ khoa học công nghệ bằng phương pháp phân loại tự động và phát hiện bất thường' (Mã đề tài: CNTT-KLCN001). Hệ thống triển khai đầy đủ 06 nhóm chức năng cốt lõi theo đề cương: (1) Quản lý hồ sơ KH&CN hỗ trợ cả 03 nhóm công trình (Bài báo khoa học, Đề tài NCKH và Sáng chế / Giải pháp hữu ích) tích hợp gợi ý trực tuyến Live AI Preview; (2) Quản lý đầy đủ thao tác Thêm – Sửa – Ẩn/Hiện cho 04 danh mục chuẩn hóa (Lĩnh vực nghiên cứu, Loại công trình, Tạp chí/Hội thảo và Danh mục Tác giả); (3) Quy trình 5 bước xét duyệt tính hợp lệ với trạng thái 'Yêu cầu bổ sung' và lưu vết lịch sử bất biến; (4) Tra cứu, lọc đa tiêu chí (theo từ khóa, tác giả, đơn vị, lĩnh vực, loại hình, năm, cảnh báo) và xuất báo cáo Excel/PDF; (5) Tích hợp mô hình học sâu PyTorch VinAI PhoBERT (vinai/phobert-base) phân loại tự động đồng thời Lĩnh vực chuyên ngành (đạt Macro F1-score {pho_m['f1_score']}%, vượt +{sel_m['delta_f1']}% so với TF-IDF + LinearSVC và vượt +{man_m['phobert_auto']['delta_f1_vs_manual']}% so với phân loại thủ công trên tập kiểm thử độc lập) và Nhóm loại công trình (F1 đạt {pho_m['work_type_f1']}%) kèm vòng lặp phản hồi (Feedback Loop); (6) Phát hiện bất thường đa tầng kết hợp Đồ thị đồng tác giả NetworkX, thuật toán Isolation Forest và mô hình PyTorch Deep Autoencoder (torch.nn.Module) cùng Hàng đợi xét duyệt ưu tiên theo điểm rủi ro liên tục.")
-    add_body(doc, "Từ khóa: Quản lý hồ sơ KH&CN; Phân loại văn bản đa nhiệm; PyTorch PhoBERT; TF-IDF + LinearSVC; Isolation Forest; PyTorch Autoencoder; Đồ thị tri thức NetworkX; Hàng đợi ưu tiên.", bold_prefix="Từ khóa: ")
-
-    p_abs = doc.add_paragraph()
-    p_abs.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_abs.paragraph_format.space_before = Pt(16)
-    p_abs.paragraph_format.space_after = Pt(10)
-    r_abs = p_abs.add_run("ABSTRACT")
-    r_abs.font.name = 'Times New Roman'
-    r_abs.font.size = Pt(16)
-    r_abs.font.bold = True
-    r_abs.font.color.rgb = RGBColor(0, 0, 0)
-
-    add_body(doc, "In the context of digital transformation in higher education, managing scientific and technological (S&T) records plays an essential role in evaluating faculty research productivity, converting academic hours, and supporting institutional accreditation. Nevertheless, traditional manual review workflows suffer from prolonged processing times, heavy administrative workloads, and high risks of overlooking misclassified research domains, predatory or discontinued journals, and duplicate submissions.")
-    add_body(doc, f"This graduation thesis researches, designs, and develops an 'S&T Record Management Support System Using Automated Classification and Anomaly Detection' (Topic Code: CNTT-KLCN001). The web system delivers 6 complete functional modules: (1) Dynamic S&T profile management covering scientific articles, research projects, and patents/utility solutions with real-time Live AI Preview; (2) Full CRUD catalog management across 4 standardized catalogs (Research Fields, Work Types, Valid Journals, and Faculty Authors); (3) A 5-step validity appraisal workflow with 'Revision Requested' status and immutable audit trails; (4) Multi-criteria filtering (by keyword, author, department, field, work type, year, and risk flag) with Excel/PDF report generation; (5) Real PyTorch fine-tuning of VinAI PhoBERT (vinai/phobert-base) for multi-task classification of both research fields (achieving {pho_m['f1_score']}% Macro F1-score, outperforming TF-IDF + LinearSVC by +{sel_m['delta_f1']}% and manual classification by +{man_m['phobert_auto']['delta_f1_vs_manual']}% on an independent 60-record test set) and work-type groups ({pho_m['work_type_f1']}% F1-score) with an interactive human-in-the-loop feedback mechanism; (6) Unsupervised anomaly detection combining a NetworkX knowledge graph, Isolation Forest, and a PyTorch Autoencoder (torch.nn.Module) to rank pending submissions in a continuous risk-prioritized review queue.")
-    add_body(doc, "Keywords: S&T Record Management; Multi-task Text Classification; PyTorch PhoBERT; TF-IDF + LinearSVC; Isolation Forest; PyTorch Autoencoder; NetworkX Knowledge Graph; Priority Review Queue.", bold_prefix="Keywords: ")
-
-    # 5. MỤC LỤC TỰ ĐỘNG
+    # 4. MỤC LỤC TỰ ĐỘNG
     add_chapter_title(doc, "MỤC LỤC")
     p_toc = doc.add_paragraph()
     p_toc.paragraph_format.space_before = Pt(6)
@@ -983,7 +1036,7 @@ def add_front_matter_sections(doc):
         ["SVM / LinearSVC", "Support Vector Machine / Linear Classifier", "Máy vectơ hỗ trợ phân loại tuyến tính"],
         ["TF-IDF", "Term Frequency - Inverse Document Frequency", "Tần suất từ - Nghịch đảo tần suất văn bản"],
         ["IF / iTree", "Isolation Forest / Isolation Tree", "Thuật toán Isolation Forest phát hiện ngoại lai không gian đặc trưng"],
-        ["AE / Autoencoder", "PyTorch Neural Network Autoencoder", "Mô hình Autoencoder nén tái tạo đặc trưng (PyTorch)"],
+        ["AE / Autoencoder", "Deep Autoencoder (PyTorch)", "Mô hình Deep Autoencoder nén tái tạo đặc trưng (PyTorch)"],
         ["MSE", "Mean Squared Error", "Sai số bình phương trung bình"],
         ["BPE", "Byte-Pair Encoding", "Thuật toán mã hóa cặp byte tách từ phụ (subword)"],
         ["WoS", "Web of Science (Clarivate Analytics)", "Hệ thống cơ sở dữ liệu ấn phẩm khoa học uy tín"],
@@ -1056,6 +1109,20 @@ def add_main_content(doc, helpers):
     add_closing_sections(doc, helpers)
 
 
+def close_open_docx_if_needed(docx_path):
+    ps_cmd = f"""
+try {{
+    $word = [Runtime.InteropServices.Marshal]::GetActiveObject('Word.Application')
+    foreach ($d in $word.Documents) {{
+        if ($d.FullName -ieq '{docx_path}') {{
+            $d.Close($false)
+        }}
+    }}
+}} catch {{ }}
+"""
+    subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], capture_output=True)
+
+
 def update_fields_via_word_com(docx_path):
     ps_cmd = f"""
 $word = New-Object -ComObject Word.Application
@@ -1064,8 +1131,19 @@ $word.DisplayAlerts = [Microsoft.Office.Interop.Word.WdAlertLevel]::wdAlertsNone
 try {{
     $doc = $word.Documents.Open('{docx_path}')
     $doc.Fields.Update()
-    foreach ($toc in $doc.TablesOfContents) {{ $toc.Update() }}
-    foreach ($tof in $doc.TablesOfFigures) {{ $tof.Update() }}
+    foreach ($toc in $doc.TablesOfContents) {{
+        $toc.Update()
+        $toc.Range.Font.Name = "Times New Roman"
+    }}
+    foreach ($tof in $doc.TablesOfFigures) {{
+        $tof.Update()
+        $tof.Range.Font.Name = "Times New Roman"
+    }}
+    foreach ($sec in $doc.Sections) {{
+        foreach ($ftr in $sec.Footers) {{
+            $ftr.Range.Font.Name = "Times New Roman"
+        }}
+    }}
     $doc.Save()
     $doc.Close()
     Write-Output "WORD_COM_SUCCESS"
@@ -1114,6 +1192,16 @@ def main():
         "add_omml_cosine_similarity": add_omml_cosine_similarity,
         "add_omml_risk_score": add_omml_risk_score,
         "add_omml_classification_metrics": add_omml_classification_metrics,
+        "add_body_with_math": add_body_with_math,
+        "add_bullet_1_with_math": add_bullet_1_with_math,
+        "omml_inline": omml_inline,
+        "m_r": m_r,
+        "m_sub": m_sub,
+        "m_sup": m_sup,
+        "m_subsup": m_subsup,
+        "m_frac": m_frac,
+        "m_sqrt": m_sqrt,
+        "m_hat": m_hat,
         "bench_data": bench_data
     }
 
@@ -1130,6 +1218,7 @@ def main():
     doc.settings.element.append(parse_xml(f'<w:updateFields {nsdecls("w")} w:val="true"/>'))
 
     print(f"Saving to {OUTPUT_DOCX}...")
+    close_open_docx_if_needed(OUTPUT_DOCX)
     doc.save(OUTPUT_DOCX)
 
     print("Updating fields and TOCs via Word COM...")

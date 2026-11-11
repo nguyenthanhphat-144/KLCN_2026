@@ -1,0 +1,143 @@
+<mxfile host="65bd71144e">
+  <diagram id="analysis-class-bce" name="Analysis Class Diagram (BCE)">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="SƠ ĐỒ LỚP PHÂN TÍCH (ANALYSIS CLASS DIAGRAM - MÔ HÌNH BCE) - REVISION 2026&#xa;BOUNDARY (LỚP BIÊN GIAO DIỆN) - CONTROL (LỚP ĐIỀU KHIỂN LOGIC) - ENTITY (LỚP THỰC THỂ CỐT LÕI)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="250" y="15" width="1100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Column 1: BOUNDARY CLASSES -->
+        <mxCell id="col_boundary" value="A. LỚP BIÊN (BOUNDARY CLASSES)&#xa;Giao diện Web (Templates, Forms, Tables)" style="swimlane;whiteSpace=wrap;html=1;startSize=40;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="440" height="960" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_auth" value="&amp;lt;&amp;lt;boundary&amp;gt;&amp;gt;&#xa;AuthBoundaryUI&#xa;(login.html / change_password.html)&#xa;─────────────────────&#xa;+ inputEmail: String&#xa;+ inputMatKhau: String&#xa;─────────────────────&#xa;+ hienThiFormDangNhap()&#xa;+ guiThongTinXacThuc()&#xa;+ hienThiFormDoiMatKhau()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_boundary">
+          <mxGeometry x="35" y="60" width="370" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_hoso" value="&amp;lt;&amp;lt;boundary&amp;gt;&amp;gt;&#xa;HoSoKHCNBoundaryUI&#xa;(hoso_list.html / hoso_form.html)&#xa;─────────────────────&#xa;+ radioLoaiHinh (BaiBao / DeTai)&#xa;+ formChung (tieuDe, tomTat, tuKhoa, donViChuTri,&#xa;             namCongBo, kyBaoCao, maLinhVuc, maLoai)&#xa;+ formBaiBao (maTapChi, chiMucTapChi)&#xa;+ formDeTai (sanPhamDuKien)&#xa;+ filterTabs (tatCa, baiBao, deTai)&#xa;─────────────────────&#xa;+ chuyenDoiFormDongTheoNhom()&#xa;+ kichHoatLiveAIPreview()&#xa;+ hienThiDanhSachLocTheoTabs()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=11;fontColor=#000000;" vertex="1" parent="col_boundary">
+          <mxGeometry x="35" y="225" width="370" height="195" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_xetduyet" value="&amp;lt;&amp;lt;boundary&amp;gt;&amp;gt;&#xa;XetDuyetVaAIBoundaryUI&#xa;(hoso_detail.html)&#xa;─────────────────────&#xa;+ badgePhoBERT (Tin cậy % &amp; Mã màu Xanh/Vàng/Đỏ)&#xa;+ badgeLinearSVM (Mô hình đối chiếu)&#xa;+ panelPhatHienBatThuong (NetworkX + IF)&#xa;+ bannerYeuCauBoSung (Dành cho Tác giả)&#xa;+ formThamDinh (DaDuyet / TuChoi / YeuCauBoSung)&#xa;─────────────────────&#xa;+ tuDongChuyenTrangThaiBuoc1c()&#xa;+ guiKetQuaThamDinhVaYKien()&#xa;+ xacNhanHoacDieuChinhNhanAI()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=11;fontColor=#000000;" vertex="1" parent="col_boundary">
+          <mxGeometry x="35" y="440" width="370" height="210" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_danhmuc" value="&amp;lt;&amp;lt;boundary&amp;gt;&amp;gt;&#xa;DanhMucQuanTriUI&#xa;(catalogs.html)&#xa;─────────────────────&#xa;+ bangLinhVuc, bangLoaiCongTrinh&#xa;+ bangTapChiHopLe, bangChiMucTapChi&#xa;─────────────────────&#xa;+ hienThiQuyChuanDanhMucMoi()&#xa;+ capNhatVoHieuHoaDanhMuc()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_boundary">
+          <mxGeometry x="35" y="670" width="370" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="b_baocao" value="&amp;lt;&amp;lt;boundary&amp;gt;&amp;gt;&#xa;DashboardReportUI&#xa;(dashboard.html)&#xa;─────────────────────&#xa;+ kpiRow7The (co 'Yeu cau bo sung')&#xa;+ widgetThongKeBaiBao &amp; widgetThongKeDeTai&#xa;─────────────────────&#xa;+ hienThiBaoCaoChuyenBietTheoNhom()&#xa;+ yeuCauXuatBaoCaoExcelPDF()" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_boundary">
+          <mxGeometry x="35" y="810" width="370" height="125" as="geometry" />
+        </mxCell>
+
+        <!-- Column 2: CONTROL CLASSES -->
+        <mxCell id="col_control" value="B. LỚP ĐIỀU KHIỂN (CONTROL CLASSES)&#xa;Điều phối Nghiệp vụ, RBAC, DB &amp; Kết nối Mô-đun AI" style="swimlane;whiteSpace=wrap;html=1;startSize=40;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="540" y="80" width="460" height="960" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_auth" value="&amp;lt;&amp;lt;control&amp;gt;&amp;gt;&#xa;AuthRBACController&#xa;─────────────────────&#xa;+ xacThucDangNhap(email, matKhau): Session&#xa;+ kiemTraMatKhauBam(hash, raw): Boolean&#xa;+ roleRequiredDecorator(vaiTroChoPhep)&#xa;+ capNhatMatKhauMoi(maND, mkCu, mkMoi)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_control">
+          <mxGeometry x="40" y="60" width="380" height="135" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_hoso" value="&amp;lt;&amp;lt;control&amp;gt;&amp;gt;&#xa;HoSoKHCNController&#xa;─────────────────────&#xa;+ taoMoiHoSo(duLieuFormDong, fileDinhKem): HoSoKHCN&#xa;+ timKiemVaLocTheoTabs(nhom, maLinhVuc, trangThai, page)&#xa;+ capNhatHoSo(maHoSo, duLieuMoi, fileMoi)&#xa;+ xoaHoSoTheoPhanQuyen(maHoSo, isHardDelete)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_control">
+          <mxGeometry x="40" y="215" width="380" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_xetduyet" value="&amp;lt;&amp;lt;control&amp;gt;&amp;gt;&#xa;QuyTrinhXetDuyetController&#xa;─────────────────────&#xa;+ tuDongChuyenDangXetDuyetBuoc1c(maHoSo, maCanBo)&#xa;+ thamDinhVaChuyenTrangThai(maHoSo, trangThaiMoi, yKien)&#xa;+ xuLyVongLapNopLaiBoSung(maHoSo, duLieuTacGiaSua)&#xa;+ luuPhanHoiNhanAI(maHoSo, nhanAI, nhanThucTe)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=11;fontColor=#000000;" vertex="1" parent="col_control">
+          <mxGeometry x="40" y="380" width="380" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_ai_nlp" value="&amp;lt;&amp;lt;control&amp;gt;&amp;gt;&#xa;AIPhanLoaiService (NLP Engine)&#xa;─────────────────────&#xa;+ tienXuLyTiengViet(tieuDe/tenDT, tomTat/mucTieu, tuKhoa)&#xa;+ tachTuChuyenDungPyVi(vanBanSach): String&#xa;+ duDoanBaselineTFIDF_SVM(vanBan): Dict&#xa;+ duDoanDeepLearningPhoBERT(vanBan): Dict&#xa;+ danhGiaHieuNang(Precision, Recall, F1Score)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=11;fontStyle=0;fontColor=#000000;" vertex="1" parent="col_control">
+          <mxGeometry x="40" y="540" width="380" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_anomaly" value="&amp;lt;&amp;lt;control&amp;gt;&amp;gt;&#xa;PhatHienBatThuongService (NetworkX + IF)&#xa;─────────────────────&#xa;+ dungDoThiQuanHeNetworkX(dsHoSo): Graph&#xa;+ phatHienBatThuongIsolationForest(hoSo): Dict&#xa;+ kiemTraTrungLapVaTapChiUyTin(hoSo): List" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_control">
+          <mxGeometry x="40" y="705" width="380" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_report" value="&amp;lt;&amp;lt;control&amp;gt;&amp;gt;&#xa;DanhMucVaBaoCaoController&#xa;─────────────────────&#xa;+ tinhToanThongKeBaiBaoVaDeTai(): Dict&#xa;+ quanLyDanhMucChuanHoa(loaiDM, thaoTac)&#xa;+ ketXuatBaoCaoExcelVaPDF(boLoc): FileStream" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_control">
+          <mxGeometry x="40" y="835" width="380" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- Column 3: ENTITY CLASSES -->
+        <mxCell id="col_entity" value="C. LỚP THỰC THỂ (ENTITY CLASSES)&#xa;Các Đối tượng Dữ liệu Lõi &amp; Lưu trữ CSDL" style="swimlane;whiteSpace=wrap;html=1;startSize=40;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=13;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="80" width="480" height="960" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_nguoidung" value="&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&#xa;NguoiDung&#xa;─────────────────────&#xa;- maNguoiDung: Integer (PK)&#xa;- hoTen: String&#xa;- email: String (Unique)&#xa;- matKhau: String (Hashed)&#xa;- vaiTro: String (Admin/CanBo/TacGia)&#xa;- donViCongTac: String" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_entity">
+          <mxGeometry x="45" y="60" width="390" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_hoso" value="&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&#xa;HoSoKHCN (Chuẩn hóa 12 Trường Đầu vào)&#xa;─────────────────────&#xa;- maHoSo: String (PK)&#xa;- tieuDe, tomTat, tuKhoa: String&#xa;- donViChuTri, namCongBo, kyBaoCao&#xa;- maLinhVuc (FK), maLoai (FK)&#xa;- maTapChi (FK), chiMucTapChi (Bài báo)&#xa;- sanPhamDuKien (Đề tài NCKH)&#xa;- trangThai: (Chờ xét duyệt | Đang xét duyệt |&#xa;             Đã duyệt | Từ chối | Yêu cầu bổ sung)&#xa;- maLinhVucAI (PhoBERT), doTinCayAI&#xa;- diemBatThuong (IF + AE), coCanhBao" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=11;fontColor=#000000;" vertex="1" parent="col_entity">
+          <mxGeometry x="45" y="225" width="390" height="250" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_linhvuc" value="&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&#xa;LinhVuc&#xa;─────────────────────&#xa;- maLinhVuc: Integer (PK)&#xa;- maCodeLinhVuc: String&#xa;- tenLinhVuc: String&#xa;- moTa: String&#xa;- trangThaiHoatDong: Boolean" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_entity">
+          <mxGeometry x="45" y="495" width="390" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_loai" value="&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&#xa;LoaiCongTrinh&#xa;─────────────────────&#xa;- maLoai: Integer (PK)&#xa;- tenLoaiCongTrinh: String&#xa;- nhomCongTrinh: String (Bài báo KH / Đề tài NCKH)&#xa;- trangThaiHoatDong: Boolean" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_entity">
+          <mxGeometry x="45" y="635" width="390" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_lichsu" value="&amp;lt;&amp;lt;entity&amp;gt;&amp;gt;&#xa;LichSuXetDuyet &amp; PhanHoiAI&#xa;─────────────────────&#xa;- maLichSu: Integer (PK)&#xa;- maHoSo: String (FK)&#xa;- maCanBoDuyet: Integer (FK)&#xa;- trangThaiCu / trangThaiMoi: String&#xa;- yKienDanhGia: Text&#xa;- nhanAI / nhanThucTeCanBo: Integer&#xa;- thoiGianThucHien: DateTime" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=12;fontColor=#000000;" vertex="1" parent="col_entity">
+          <mxGeometry x="45" y="765" width="390" height="165" as="geometry" />
+        </mxCell>
+
+        <!-- Boundary -> Control Edges -->
+        <mxCell id="bc1" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="b_auth" target="c_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bc2" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="b_hoso" target="c_hoso">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bc3" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="b_xetduyet" target="c_xetduyet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bc4" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="b_xetduyet" target="c_ai_nlp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bc5" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="b_danhmuc" target="c_report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bc6" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="b_baocao" target="c_report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Control -> Control Edges -->
+        <mxCell id="cc1" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;dashed=1;" edge="1" parent="1" source="c_hoso" target="c_ai_nlp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cc2" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;dashed=1;" edge="1" parent="1" source="c_ai_nlp" target="c_anomaly">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Control -> Entity Edges -->
+        <mxCell id="ce1" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="c_auth" target="e_nguoidung">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce2" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="c_hoso" target="e_hoso">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce3" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="c_xetduyet" target="e_hoso">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce4" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="c_xetduyet" target="e_lichsu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce5" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="c_ai_nlp" target="e_linhvuc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce6" style="endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.5;" edge="1" parent="1" source="c_report" target="e_loai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

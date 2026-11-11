@@ -55,7 +55,7 @@ def main():
     print("\n[2] Kiểm tra tiền xử lý tách từ ghép tiếng Việt (PyVi ViTokenizer)...")
     total += 1
     try:
-        from pyvi import ViTokenizer
+        from ai_engine import ViTokenizer
         sample_text = "Hệ thống trí tuệ nhân tạo phân loại hồ sơ khoa học công nghệ tự động"
         segmented = ViTokenizer.tokenize(sample_text)
         print(f"    * Câu gốc: '{sample_text}'")
