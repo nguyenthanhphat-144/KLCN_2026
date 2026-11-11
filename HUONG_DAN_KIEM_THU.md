@@ -1,43 +1,76 @@
-# HƯỚNG DẪN KIỂM THỬ HỆ THỐNG QUẢN LÝ HỒ SƠ KH&CN (KLTN 2026)
+# Hướng dẫn Kiểm thử Hệ thống
 
-Tài liệu hướng dẫn thực thi bộ kiểm thử độc lập cho Hệ thống Quản lý Hồ sơ KH&CN tích hợp AI (Đề tài CNTT-KLCN001).
-
----
-
-## 1. Danh sách 7 Kịch bản Kiểm thử
-
-| Mã | Tên Script | Mục Tiêu Kiểm Thử | Chế Độ |
-| :--- | :--- | :--- | :---: |
-| **TEST-1** | `scripts/test_db_integrity.py` | Kiểm tra tính toàn vẹn 8 bảng CSDL, quan hệ khóa ngoại, 3 vai trò RBAC | Read-Only |
-| **TEST-2** | `scripts/test_ai_inference.py` | Kiểm thử tiền xử lý PyVi, mô hình TF-IDF+LinearSVC, đồ thị NetworkX, Isolation Forest | Read-Only |
-| **TEST-3** | `scripts/test_report_generation.py` | Kiểm thử sinh luồng báo cáo Excel (.xlsx kèm biểu đồ) và PDF (.pdf Unicode tiếng Việt) | Memory Stream |
-| **TEST-4** | `scripts/test_rbac_access_control.py` | Kiểm thử phân quyền RBAC (Admin, CanBo, TacGia), mã hóa mật khẩu bcrypt | Read-Only |
-| **TEST-5** | `scripts/test_hoso_workflow.py` | Kiểm thử quy trình 5 trạng thái hồ sơ và bảng log lịch sử xét duyệt | Read-Only |
-| **TEST-6** | `scripts/test_search_filter.py` | Kiểm thử tra cứu từ khóa full-text, bộ lọc đa tiêu chí (lĩnh vực, loại, năm, phân trang) | Read-Only |
-| **TEST-7** | `scripts/test_phobert_pipeline.py` | Kiểm thử cấu hình siêu tham số PhoBERT, ánh xạ 6 nhãn, cờ fallback an toàn | Read-Only |
+**Hệ thống Quản lý Hồ sơ Khoa học Công nghệ — Tích hợp AI**  
+Trường Đại học Công Thương TP.HCM (HUIT)
 
 ---
 
-## 2. Cách Thực Thi
+## Tổng quan
 
-### Chạy Toàn Bộ Bộ Kiểm Thử (Khuyên dùng)
-```powershell
-python -X utf8 scripts/run_all_tests.py
+Hệ thống bao gồm **7 bộ kiểm thử tự động**, bao phủ toàn bộ các phân hệ: CSDL, AI, phân quyền, nghiệp vụ, tìm kiếm và báo cáo. Tất cả đều chạy **chế độ chỉ đọc** — không làm thay đổi dữ liệu.
+
+---
+
+## Chạy nhanh
+
+```
+venv\Scripts\activate
+python scripts/run_all_tests.py
 ```
 
-### Chạy Từng Kịch Bản Độc Lập
-```powershell
-python -X utf8 scripts/test_db_integrity.py
-python -X utf8 scripts/test_ai_inference.py
-python -X utf8 scripts/test_report_generation.py
-python -X utf8 scripts/test_rbac_access_control.py
-python -X utf8 scripts/test_hoso_workflow.py
-python -X utf8 scripts/test_search_filter.py
-python -X utf8 scripts/test_phobert_pipeline.py
+Kết quả mong đợi: **7/7 PASS (100%)**
+
+---
+
+## Danh sách 7 bộ kiểm thử
+
+| Mã | Script | Nội dung kiểm thử | Thời gian |
+|----|--------|--------------------|-----------|
+| TEST-1 | `test_db_integrity.py` | Toàn vẹn 10 bảng CSDL, khóa ngoại, 3 vai trò RBAC | ~0.2s |
+| TEST-2 | `test_ai_inference.py` | Pipeline AI: PyVi, TF-IDF+SVM, PhoBERT, Isolation Forest, NetworkX | ~24s |
+| TEST-3 | `test_report_generation.py` | Xuất báo cáo Excel (.xlsx) và PDF tiếng Việt | ~1.7s |
+| TEST-4 | `test_rbac_access_control.py` | Phân quyền RBAC: Admin, CanBo, TacGia + mã hóa PBKDF2 | ~0.2s |
+| TEST-5 | `test_hoso_workflow.py` | Quy trình 5 trạng thái hồ sơ + log xét duyệt | ~0.1s |
+| TEST-6 | `test_search_filter.py` | Tìm kiếm từ khóa, bộ lọc đa tiêu chí, phân trang | ~0.2s |
+| TEST-7 | `test_phobert_pipeline.py` | Cấu hình PhoBERT, ánh xạ 6 nhãn, fallback an toàn | ~10s |
+
+---
+
+## Chạy từng bộ riêng lẻ
+
+```
+venv\Scripts\activate
+
+python scripts/test_db_integrity.py
+python scripts/test_ai_inference.py
+python scripts/test_report_generation.py
+python scripts/test_rbac_access_control.py
+python scripts/test_hoso_workflow.py
+python scripts/test_search_filter.py
+python scripts/test_phobert_pipeline.py
 ```
 
 ---
 
-## 3. Đặc Điểm An Toàn Kỹ Thuật
-- Mọi kiểm thử kết nối SQLite đều kích hoạt cờ `file:...db?mode=ro` (chỉ đọc), cam kết **không làm biến đổi hay hư hại dữ liệu sản phẩm đang chạy**.
-- Tích hợp cờ môi trường `HF_HUB_OFFLINE=1` và `TRANSFORMERS_OFFLINE=1` đảm bảo kiểm thử chạy ngoại tuyến 100%, không bị ảnh hưởng bởi kết nối Internet.
+## Đặc điểm an toàn
+
+| Đặc điểm | Mô tả |
+|----------|-------|
+| Chỉ đọc CSDL | Kết nối SQLite với cờ `mode=ro`, không ghi/xóa dữ liệu |
+| Chạy ngoại tuyến | Cờ `HF_HUB_OFFLINE=1` + `TRANSFORMERS_OFFLINE=1`, không cần Internet |
+| Không ảnh hưởng | Không tạo file tạm, không thay đổi trọng số AI |
+
+---
+
+## Xử lý sự cố
+
+| Lỗi | Cách khắc phục |
+|-----|---------------|
+| `ModuleNotFoundError` | Chạy `pip install -r requirements.txt` |
+| TEST-2 hoặc TEST-7 chậm | Bình thường — PyTorch cần thời gian load trọng số |
+| `UnicodeDecodeError` | Chạy với cờ: `python -X utf8 scripts/run_all_tests.py` |
+| `database is locked` | Đóng ứng dụng web (nếu đang chạy) rồi test lại |
+
+---
+
+*Khóa luận tốt nghiệp — Ngành Công nghệ Thông tin — HUIT — 2026*
