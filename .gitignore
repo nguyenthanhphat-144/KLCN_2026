@@ -34,11 +34,9 @@ ENV/
 env.bak/
 venv.bak/
 
-# Logs, models and databases
+# Logs
 *.log
 *.sqlite3
-*.db
-models/
 
 # IDE / Editor
 .vscode/

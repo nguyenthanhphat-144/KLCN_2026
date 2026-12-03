@@ -1628,7 +1628,9 @@ def _fetch_filtered_records_for_export():
 def hoso_import_excel():
     """Nạp hàng loạt hồ sơ KH&CN từ tệp Excel chuẩn và tự động kích hoạt AI phân loại & phát hiện bất thường."""
     file = request.files.get("excel_file")
-    default_excel = os.path.join(BASE_DIR, "docs", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
+    default_excel = os.path.join(BASE_DIR, "docs", "du_lieu", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
+    if not os.path.exists(default_excel):
+        default_excel = os.path.join(BASE_DIR, "docs", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
     
     if (not file or file.filename == "") and os.path.exists(default_excel):
         target_path = default_excel
@@ -1666,7 +1668,9 @@ def hoso_import_excel():
 @login_required
 def download_excel_template():
     """Tải xuống tệp Excel mẫu nhập liệu chuẩn 24 trường thông tin."""
-    excel_path = os.path.join(BASE_DIR, "docs", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
+    excel_path = os.path.join(BASE_DIR, "docs", "du_lieu", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
+    if not os.path.exists(excel_path):
+        excel_path = os.path.join(BASE_DIR, "docs", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
     if os.path.exists(excel_path):
         return send_file(excel_path, as_attachment=True, download_name="Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
     flash("Không tìm thấy tệp mẫu trên máy chủ.", "warning")

@@ -9,7 +9,7 @@ import json
 import sqlite3
 
 sys.stdout.reconfigure(encoding='utf-8')
-BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 os.chdir(BASE_DIR)

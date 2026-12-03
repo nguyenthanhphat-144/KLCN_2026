@@ -19,7 +19,7 @@ Hệ thống web hỗ trợ quản lý hồ sơ khoa học công nghệ, tích h
 
 ## Cài đặt & Khởi chạy
 
-Xem chi tiết tại [HUONG_DAN_CAI_DAT.md](HUONG_DAN_CAI_DAT.md), hoặc chạy nhanh:
+Xem chi tiết tại [docs/huong_dan/HUONG_DAN_CAI_DAT.md](docs/huong_dan/HUONG_DAN_CAI_DAT.md), hoặc chạy nhanh:
 
 ```
 install.bat        ← Cài đặt tự động (1 lần)
@@ -56,7 +56,7 @@ Truy cập: **http://127.0.0.1:5000**
 ## Cấu trúc thư mục
 
 ```
-KLTN_2026/
+CNTT-KLCN001_BuiCongDanh/
 │
 ├── app.py                      ← Ứng dụng web Flask (RBAC, routing, API)
 ├── ai_engine.py                ← Pipeline AI: phân loại & phát hiện bất thường
@@ -66,10 +66,12 @@ KLTN_2026/
 ├── phobert_finetune.py         ← Fine-tune PhoBERT đa nhiệm
 ├── reporting_service.py        ← Xuất báo cáo Excel & PDF
 │
-├── khcn_system.db              ← CSDL SQLite (có sẵn dữ liệu mẫu)
-├── requirements.txt            ← Danh sách 14 thư viện Python
+├── khcn_system.db              ← CSDL SQLite (có sẵn 35 hồ sơ thực tế chọn lọc)
+├── requirements.txt            ← Danh sách thư viện Python
+├── install.bat                 ← Script cài đặt tự động
+├── run.bat                     ← Script khởi chạy nhanh
 │
-├── templates/                  ← 11 trang giao diện HTML (Jinja2)
+├── templates/                  ← 13 trang giao diện HTML (Jinja2)
 ├── static/                     ← CSS, JS, Bootstrap 5, Chart.js (offline)
 ├── uploads/                    ← Lưu trữ file minh chứng PDF
 │
@@ -82,38 +84,38 @@ KLTN_2026/
 │   ├── 02_MySQL_Workbench_XAMPP_Database.sql
 │   └── 03_SQLite_DBBrowser_Database.sql
 │
-├── scripts/                    ← Kiểm thử & tiện ích
-│   ├── run_all_tests.py        ←   Chạy toàn bộ 7 bộ test
-│   ├── test_*.py               ←   7 bộ test từng phân hệ
-│   ├── import_mau_nhap_lieu.py ←   Nạp dữ liệu từ Excel
-│   └── archive/                ←   Script cũ (lưu trữ)
+├── diagrams/                   ← 6 sơ đồ thiết kế hệ thống (.drawio)
+├── images/                     ← 14 hình ảnh minh họa trong báo cáo
 │
-├── docs/                       ← Tài liệu & dữ liệu thực nghiệm
-│   ├── De_Cuong_Nhiem_Vu_Khoa_Luan.pdf
-│   ├── Mo_Ta_Nghiep_Vu.docx
-│   ├── Tap_Du_Lieu_Huan_Luyen.xlsx
-│   ├── Mau_Nhap_Lieu_HoSo_KHCN.xlsx
-│   ├── Ket_Qua_Thuc_Nghiem_*.json
-│   └── backups/                ←   Bản sao lưu CSDL & sơ đồ
+├── docs/                       ← Tài liệu khóa luận & dữ liệu thực nghiệm
+│   ├── bao_cao/                ←   Báo cáo tốt nghiệp Word (.docx), PDF (.pdf), Đề cương
+│   │   ├── CNTT-KLCN001_BuiCongDanh.docx
+│   │   ├── CNTT-KLCN001_BuiCongDanh.pdf
+│   │   ├── De_Cuong_Nhiem_Vu_Khoa_Luan.pdf
+│   │   └── Mo_Ta_Nghiep_Vu.docx
+│   ├── du_lieu/                ←   Tập dữ liệu Excel & Kết quả JSON thực nghiệm AI
+│   │   ├── Mau_Nhap_Lieu_HoSo_KHCN.xlsx
+│   │   ├── Tap_Du_Lieu_Huan_Luyen.xlsx
+│   │   └── Ket_Qua_*.json
+│   └── huong_dan/              ←   Tài liệu hướng dẫn cài đặt & kiểm thử
+│       ├── HUONG_DAN_CAI_DAT.md
+│       ├── HUONG_DAN_KIEM_THU.md
+│       └── BAO_CAO_CAP_NHAT_HE_THONG.md
 │
-├── diagrams/                   ← 6 sơ đồ thiết kế (.drawio)
-├── images/                     ← Hình ảnh trong báo cáo
-│
-├── install.bat                 ← Script cài đặt tự động
-├── run.bat                     ← Script khởi chạy nhanh
-├── HUONG_DAN_CAI_DAT.md        ← Hướng dẫn cài đặt chi tiết
-├── HUONG_DAN_KIEM_THU.md       ← Hướng dẫn kiểm thử
-└── BAO_CAO_CAP_NHAT_HE_THONG.md ← Nhật ký cập nhật hệ thống
+└── scripts/                    ← Kịch bản kiểm thử & công cụ hệ thống
+    ├── run_all_tests.py        ←   Trình chạy nhanh toàn bộ bộ test
+    ├── tests/                  ←   7 kịch bản kiểm thử tự động độc lập
+    ├── report_builders/        ←   Bộ sinh báo cáo Word tự động theo chương
+    └── data_tools/             ←   Công cụ nạp & chuẩn hóa dữ liệu CSDL
 ```
 
 ---
 
 ## Kiểm thử
 
-Xem chi tiết tại [HUONG_DAN_KIEM_THU.md](HUONG_DAN_KIEM_THU.md), hoặc chạy nhanh:
+Xem chi tiết tại [docs/huong_dan/HUONG_DAN_KIEM_THU.md](docs/huong_dan/HUONG_DAN_KIEM_THU.md), hoặc chạy nhanh:
 
 ```
-venv\Scripts\activate
 python scripts/run_all_tests.py
 ```
 

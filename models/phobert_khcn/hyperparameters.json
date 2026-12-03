@@ -1,0 +1,25 @@
+{
+  "pretrained_model": "vinai/phobert-base",
+  "framework": "PyTorch 2.6.0+cpu + Transformers",
+  "architecture": "RoBERTa-base Vietnamese (12 Transformer Layers, Hidden=768, Heads=12)",
+  "frozen_lower_layers": "Embeddings + Layers 0..9 frozen (encoder.layer.0 to encoder.layer.9)",
+  "trainable_upper_layers": "encoder.layer.10, encoder.layer.11 + Multi-task Classification Heads",
+  "classification_head": "Field Head: Dropout(0.2)->Linear(768,256)->GELU->Linear(256,6) | WorkType Head: Dropout(0.2)->Linear(768,128)->GELU->Linear(128,3)",
+  "learning_rate_encoder": 5e-05,
+  "learning_rate_head": 0.0006,
+  "batch_size": 16,
+  "optimizer": "AdamW (weight_decay=0.01)",
+  "max_seq_length": 128,
+  "epochs": 8,
+  "epoch_losses": [
+    2.0455,
+    1.1084,
+    0.3303,
+    0.0584,
+    0.0103,
+    0.0038,
+    0.0024,
+    0.0016
+  ],
+  "train_time_ms": 473557.79
+}

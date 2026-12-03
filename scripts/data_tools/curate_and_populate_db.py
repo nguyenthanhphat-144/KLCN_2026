@@ -15,13 +15,13 @@ import numpy as np
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-BASE_DIR = r"d:\Aziel\KLTN_2026"
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 DB_PATH = os.path.join(BASE_DIR, "khcn_system.db")
 BACKUP_PATH = os.path.join(BASE_DIR, "khcn_system_backup_before_import.db")
-EXCEL_PATH = os.path.join(BASE_DIR, "docs", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
-OUT_JSON_PATH = os.path.join(BASE_DIR, "docs", "Ket_Qua_Tap_Du_Lieu_Chon_Loc.json")
+EXCEL_PATH = os.path.join(BASE_DIR, "docs", "du_lieu", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
+OUT_JSON_PATH = os.path.join(BASE_DIR, "docs", "du_lieu", "Ket_Qua_Tap_Du_Lieu_Chon_Loc.json")
 
 print("=== BẮT ĐẦU QUY TRÌNH CHỌN LỌC DỮ LIỆU THẬT & CẬP NHẬT HỆ THỐNG ===")
 
@@ -75,7 +75,7 @@ CURATED_INDICES = [
 print(f"-> Đã chọn {len(CURATED_INDICES)} hồ sơ đại diện tiêu biểu.")
 
 # Import helper functions from import_mau_nhap_lieu
-from scripts.import_mau_nhap_lieu import (
+from import_mau_nhap_lieu import (
     clean_text, parse_int, parse_float, map_raw_field, map_work_type
 )
 from ai_engine import KHCNAIEngine

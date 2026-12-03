@@ -15,7 +15,9 @@ import numpy as np
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMAGES_DIR = os.path.join(BASE_DIR, "images")
-BENCH_JSON = os.path.join(BASE_DIR, "docs", "Ket_Qua_Thuc_Nghiem_So_Sanh_2_Mo_Hinh.json")
+BENCH_JSON = os.path.join(BASE_DIR, "docs", "du_lieu", "Ket_Qua_Thuc_Nghiem_So_Sanh_2_Mo_Hinh.json")
+if not os.path.exists(BENCH_JSON):
+    BENCH_JSON = os.path.join(BASE_DIR, "docs", "Ket_Qua_Thuc_Nghiem_So_Sanh_2_Mo_Hinh.json")
 
 os.makedirs(IMAGES_DIR, exist_ok=True)
 
