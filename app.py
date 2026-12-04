@@ -2,12 +2,14 @@
 """
 Ứng dụng Web Chính (Flask Backend & Controllers)
 """
-
+import re
 import os
+import sys
+import secrets
 import json
 import math
 from functools import wraps
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from flask import (
     Flask, render_template, request, redirect, url_for,
     session, flash, jsonify, send_file, abort
@@ -33,6 +35,58 @@ app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB
 
 def allowed_file(filename: str) -> bool:
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+PASSWORD_REQUIREMENT = (
+    "Mật khẩu phải có ít nhất 8 ký tự, gồm chữ cái in hoa, "
+    "chữ thường, số và ký tự đặc biệt."
+)
+
+
+def is_strong_password(password):
+    return (
+        len(password) >= 8
+        and any(c.isupper() for c in password)
+        and any(c.islower() for c in password)
+        and any(c.isdigit() for c in password)
+        and any(
+            not c.isalnum() and not c.isspace()
+            for c in password
+        )
+    )
+
+@app.before_request
+def refresh_logged_in_user():
+    """Cập nhật quyền và chặn phiên của tài khoản đã xóa hoặc vô hiệu hóa."""
+    user_id = session.get("user_id")
+    if user_id is None:
+        return
+
+    conn = get_db_connection()
+    try:
+        user = conn.execute(
+            """
+            SELECT hoTen, email, vaiTro, donViCongTac,
+                   hocHamHocVi, trangThai
+            FROM NguoiDung
+            WHERE maNguoiDung = ?
+            """,
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if user is None or user["trangThai"] != 1:
+        session.clear()
+        flash(
+            "Tài khoản không còn hoạt động. Vui lòng đăng nhập lại.",
+            "warning",
+        )
+        return redirect(url_for("login"))
+
+    session["ho_ten"] = user["hoTen"]
+    session["email"] = user["email"]
+    session["vai_tro"] = user["vaiTro"]
+    session["don_vi"] = user["donViCongTac"]
+    session["hoc_vi"] = user["hocHamHocVi"]
 
 
 # =============================================================================
@@ -156,7 +210,7 @@ def login():
         conn.close()
 
         if user is None:
-            flash("Địa chỉ thư điện tử không tồn tại trong hệ thống.", "danger")
+            flash("Tài khoản không tồn tại.", "danger")
         elif user["trangThai"] == 0:
             flash("Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ Quản trị viên.", "danger")
         else:
@@ -195,6 +249,108 @@ def login():
 
     return render_template("login.html")
 
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if "user_id" in session:
+        return redirect(url_for("dashboard"))
+
+    form_data = {}
+
+    if request.method == "POST":
+        ho_ten = request.form.get("hoTen", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        don_vi = request.form.get("donViCongTac", "").strip()
+        mat_khau = request.form.get("matKhau", "")
+        xac_nhan = request.form.get("xacNhanMatKhau", "")
+
+        # Chỉ giữ thông tin thường khi biểu mẫu có lỗi.
+        # Không đưa mật khẩu trở lại giao diện.
+        form_data = {
+            "hoTen": ho_ten,
+            "email": email,
+            "donViCongTac": don_vi,
+        }
+
+        error = None
+
+        if not all([ho_ten, email, don_vi, mat_khau, xac_nhan]):
+            error = "Vui lòng nhập đầy đủ thông tin."
+        elif len(ho_ten) > 100 or len(don_vi) > 200:
+            error = "Họ tên tối đa 100 ký tự, đơn vị tối đa 200 ký tự."
+        elif len(email) > 100 or not re.fullmatch(
+            r"[^@\s]+@[^@\s]+\.[^@\s]+", email
+        ):
+            error = "Địa chỉ thư điện tử không hợp lệ."
+        elif not is_strong_password(mat_khau):
+            error = PASSWORD_REQUIREMENT
+        elif mat_khau != xac_nhan:
+            error = "Mật khẩu xác nhận không khớp."
+
+        if error:
+            flash(error, "danger")
+            return render_template("register.html", form_data=form_data)
+
+        conn = get_db_connection()
+
+        try:
+            existing_user = conn.execute(
+                "SELECT maNguoiDung FROM NguoiDung WHERE LOWER(email) = ?",
+                (email,),
+            ).fetchone()
+
+            if existing_user:
+                flash("Thư điện tử này đã được đăng ký.", "danger")
+                return render_template(
+                    "register.html", form_data=form_data
+                )
+
+            conn.execute(
+                """
+                INSERT INTO NguoiDung (
+                    hoTen, email, matKhau, vaiTro,
+                    donViCongTac, hocHamHocVi, trangThai
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    ho_ten,
+                    email,
+                    generate_password_hash(mat_khau),
+                    "TacGia",
+                    don_vi,
+                    "",
+                    1,
+                ),
+            )
+            notify_staff(
+                conn, ("Admin",), "new_account",
+                f"Có tài khoản mới đăng ký: {ho_ten} ({email}). Đơn vị: {don_vi}.",
+            )
+            conn.commit()
+
+        except Exception:
+            conn.rollback()
+            app.logger.exception("Không thể đăng ký tài khoản")
+            flash(
+                "Không thể đăng ký tài khoản. "
+                "Thư điện tử có thể đã tồn tại. Vui lòng thử lại.",
+                "danger",
+            )
+            return render_template(
+                "register.html", form_data=form_data
+            )
+
+        finally:
+            conn.close()
+
+        flash(
+            "Đăng ký thành công! Bạn có thể đăng nhập "
+            "với vai trò Tác giả.",
+            "success",
+        )
+        return redirect(url_for("login"))
+
+    return render_template("register.html", form_data=form_data)
 
 @app.route("/logout")
 def logout():
@@ -231,9 +387,9 @@ def change_password():
             flash("Mật khẩu hiện tại không chính xác!", "danger")
             return redirect(url_for("change_password"))
 
-        if len(mk_moi) < 6:
+        if not is_strong_password(mk_moi):
             conn.close()
-            flash("Mật khẩu mới phải có tối thiểu 6 ký tự.", "warning")
+            flash(PASSWORD_REQUIREMENT, "warning")
             return redirect(url_for("change_password"))
 
         if mk_moi != mk_xac_nhan:
@@ -617,7 +773,7 @@ def hoso_create():
             ma_ho_so = f"HS-2026-{next_num:04d}"
 
         # Xử lý tệp đính kèm
-        file_name_saved = "MinhChung_MacDinh.pdf"
+        file_name_saved = None
         uploaded_file = request.files.get("fileDinhKem")
         if uploaded_file and uploaded_file.filename:
             if allowed_file(uploaded_file.filename):
@@ -657,6 +813,11 @@ def hoso_create():
             VALUES (?, ?, ?, ?, ?)
         """, (ma_ho_so, session["user_id"], "Khởi tạo mới", "Chờ xét duyệt", "Tác giả khai báo và nộp mới hồ sơ KH&CN lên hệ thống."))
 
+        notify_staff(
+            conn, ("Admin", "CanBo"), "new_submission",
+            f"Có hồ sơ mới {ma_ho_so}: {tieu_de}. Người nộp: {session.get('ho_ten', '')}. Trạng thái: Chờ xét duyệt.",
+            ma_ho_so,
+        )
         conn.commit()
         # Cập nhật đồ thị NetworkX & Phát hiện bất thường Isolation Forest
         ai_engine.build_networkx_graph_and_detect_anomalies(conn)
@@ -737,7 +898,7 @@ def hoso_edit(ma_ho_so):
         chi_muc_tap_chi = request.form.get("chiMucTapChi", "").strip() or None
         san_pham_du_kien = request.form.get("sanPhamDuKien", "").strip() or None
 
-        file_name_saved = hoso["fileDinhKem"]
+        file_name_saved = real_attachment_name(hoso["fileDinhKem"])
         uploaded_file = request.files.get("fileDinhKem")
         if uploaded_file and uploaded_file.filename and allowed_file(uploaded_file.filename):
             safe_name = secure_filename(uploaded_file.filename)
@@ -779,6 +940,24 @@ def hoso_edit(ma_ho_so):
             chi_muc_tap_chi, san_pham_du_kien,
             ma_ho_so
         ))
+
+        # Báo cho Admin/Cán bộ khi chính người nộp bổ sung và gửi lại hồ sơ.
+        if (
+            hoso["trangThai"] == "Yêu cầu bổ sung"
+            and hoso["maNguoiNop"] == session["user_id"]
+        ):
+            notify_staff(
+                conn,
+                ("Admin", "CanBo"),
+                "new_submission",
+                (
+                    f"Hồ sơ {ma_ho_so} đã được bổ sung và nộp lại. "
+                    f"Tên công trình: {tieu_de}. "
+                    f"Người nộp: {session.get('ho_ten', '')}. "
+                    "Trạng thái: Chờ xét duyệt."
+                ),
+                ma_ho_so,
+            )
 
         conn.commit()
         ai_engine.build_networkx_graph_and_detect_anomalies(conn)
@@ -884,6 +1063,10 @@ def hoso_detail(ma_ho_so):
         return redirect(url_for("hoso_list"))
 
     hoso = dict(row)
+    hoso["fileDinhKem"] = real_attachment_name(hoso.get("fileDinhKem"))
+    hoso["attachment_exists"] = attachment_path(hoso["fileDinhKem"]) is not None
+    hoso["attachment_is_pdf"] = bool(hoso["fileDinhKem"] and hoso["fileDinhKem"].lower().endswith(".pdf"))
+
     try:
         raw_cb = json.loads(hoso.get("chiTietCanhBao") or "{}")
         if isinstance(raw_cb, dict):
@@ -912,6 +1095,10 @@ def hoso_detail(ma_ho_so):
             INSERT INTO LichSuXetDuyet (maHoSo, maCanBo, trangThaiCu, trangThaiMoi, yKienDanhGia)
             VALUES (?, ?, ?, ?, ?)
         """, (ma_ho_so, session["user_id"], "Chờ xét duyệt", "Đang xét duyệt", "Cán bộ xét duyệt mở hồ sơ tiếp nhận thẩm định tính hợp lệ (hệ thống tự động chuyển trạng thái)."))
+        create_status_notification(
+            conn, ma_ho_so, "Chờ xét duyệt", "Đang xét duyệt",
+            "Hồ sơ đã được cán bộ tiếp nhận để thẩm định.",
+        )
         conn.commit()
         hoso["trangThai"] = "Đang xét duyệt"
 
@@ -984,7 +1171,7 @@ def hoso_review_action(ma_ho_so):
 
     conn = get_db_connection()
     cur = conn.cursor()
-    hoso = cur.execute("SELECT trangThai FROM HoSoKHCN WHERE maHoSo = ?", (ma_ho_so,)).fetchone()
+    hoso = cur.execute("SELECT trangThai FROM HoSoKHCN WHERE maHoSo = ? AND isDeleted = 0", (ma_ho_so,)).fetchone()
     if not hoso:
         conn.close()
         flash("Hồ sơ không tồn tại.", "danger")
@@ -1002,6 +1189,7 @@ def hoso_review_action(ma_ho_so):
         VALUES (?, ?, ?, ?, ?)
     """, (ma_ho_so, session["user_id"], trang_thai_cu, trang_thai_moi, y_kien))
 
+    create_status_notification(conn, ma_ho_so, trang_thai_cu, trang_thai_moi, y_kien)
     conn.commit()
     conn.close()
 
@@ -1440,7 +1628,9 @@ def _fetch_filtered_records_for_export():
 def hoso_import_excel():
     """Nạp hàng loạt hồ sơ KH&CN từ tệp Excel chuẩn và tự động kích hoạt AI phân loại & phát hiện bất thường."""
     file = request.files.get("excel_file")
-    default_excel = os.path.join(BASE_DIR, "docs", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
+    default_excel = os.path.join(BASE_DIR, "docs", "du_lieu", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
+    if not os.path.exists(default_excel):
+        default_excel = os.path.join(BASE_DIR, "docs", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
     
     if (not file or file.filename == "") and os.path.exists(default_excel):
         target_path = default_excel
@@ -1456,8 +1646,13 @@ def hoso_import_excel():
     try:
         import subprocess
         res = subprocess.run(
-            [sys.executable, os.path.join(BASE_DIR, "scripts", "import_mau_nhap_lieu.py")],
-            capture_output=True, text=True, encoding="utf-8"
+            [
+                sys.executable,
+                os.path.join(BASE_DIR, "scripts", "import_mau_nhap_lieu.py"),
+                target_path,
+            ],
+            cwd=BASE_DIR,
+            capture_output=True, text=True, encoding="utf-8", errors="replace"
         )
         if res.returncode == 0:
             flash("Đã nạp thành công toàn bộ danh sách hồ sơ từ Excel! Mô hình VinAI PhoBERT đã tự động điền lĩnh vực nghiên cứu cho các đề tài bị khuyết và hoàn tất quét bất thường đa tầng.", "success")
@@ -1473,7 +1668,9 @@ def hoso_import_excel():
 @login_required
 def download_excel_template():
     """Tải xuống tệp Excel mẫu nhập liệu chuẩn 24 trường thông tin."""
-    excel_path = os.path.join(BASE_DIR, "docs", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
+    excel_path = os.path.join(BASE_DIR, "docs", "du_lieu", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
+    if not os.path.exists(excel_path):
+        excel_path = os.path.join(BASE_DIR, "docs", "Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
     if os.path.exists(excel_path):
         return send_file(excel_path, as_attachment=True, download_name="Mau_Nhap_Lieu_HoSo_KHCN.xlsx")
     flash("Không tìm thấy tệp mẫu trên máy chủ.", "warning")
@@ -1662,6 +1859,61 @@ def download_training_dataset():
 @role_required("Admin")
 def user_management():
     conn = get_db_connection()
+
+    try:
+        if request.method == "POST":
+            # Trang Admin chỉ nhận thao tác phân quyền.
+            if request.form.get("action") != "update_role":
+                abort(400)
+
+            ma_nd = request.form.get("maNguoiDung", type=int)
+            vai_tro_moi = request.form.get("vaiTroMoi", "")
+
+            if ma_nd is None or vai_tro_moi not in {
+                "Admin", "CanBo", "TacGia"
+            }:
+                flash("Thông tin phân quyền không hợp lệ.", "danger")
+                return redirect(url_for("user_management"))
+
+            user = conn.execute(
+                "SELECT maNguoiDung FROM NguoiDung "
+                "WHERE maNguoiDung = ?",
+                (ma_nd,),
+            ).fetchone()
+
+            if user is None:
+                flash("Không tìm thấy tài khoản.", "danger")
+                return redirect(url_for("user_management"))
+
+            # Tránh Admin tự mất quyền quản trị khi đang thao tác.
+            if ma_nd == session["user_id"] and vai_tro_moi != "Admin":
+                flash(
+                    "Bạn không thể tự thay đổi vai trò "
+                    "của tài khoản Admin đang đăng nhập.",
+                    "warning",
+                )
+                return redirect(url_for("user_management"))
+
+            conn.execute(
+                "UPDATE NguoiDung SET vaiTro = ? "
+                "WHERE maNguoiDung = ?",
+                (vai_tro_moi, ma_nd),
+            )
+            conn.commit()
+
+            flash("Đã cập nhật phân quyền cho tài khoản.", "success")
+            return redirect(url_for("user_management"))
+
+        rows = conn.execute(
+            "SELECT * FROM NguoiDung ORDER BY maNguoiDung ASC"
+        ).fetchall()
+        users = [dict(row) for row in rows]
+
+        return render_template("users.html", users=users)
+
+    finally:
+        conn.close()
+    conn = get_db_connection()
     cur = conn.cursor()
 
     if request.method == "POST":
@@ -1695,6 +1947,375 @@ def user_management():
     conn.close()
     return render_template("users.html", users=users)
 
+@app.route(
+    "/quan-tri/nguoi-dung/<int:ma_nguoi_dung>/xoa",
+    methods=["POST"],
+)
+@role_required("Admin")
+def delete_user(ma_nguoi_dung):
+    if ma_nguoi_dung == session["user_id"]:
+        flash(
+            "Bạn không thể xóa tài khoản đang đăng nhập.",
+            "warning",
+        )
+        return redirect(url_for("user_management"))
+
+    conn = get_db_connection()
+
+    try:
+        user = conn.execute(
+            "SELECT hoTen FROM NguoiDung WHERE maNguoiDung = ?",
+            (ma_nguoi_dung,),
+        ).fetchone()
+
+        if user is None:
+            flash("Không tìm thấy tài khoản.", "warning")
+            return redirect(url_for("user_management"))
+
+        # Kiểm tra các bảng liên kết trong mã nguồn hiện tại.
+        references = [
+            ("HoSoKHCN", "maNguoiNop"),
+            ("LichSuXetDuyet", "maCanBo"),
+            ("PhanHoiAI", "maCanBo"),
+        ]
+
+        for table, column in references:
+            linked_record = conn.execute(
+                f"SELECT 1 FROM {table} WHERE {column} = ?",
+                (ma_nguoi_dung,),
+            ).fetchone()
+
+            if linked_record:
+                flash(
+                    "Không thể xóa tài khoản đã có hồ sơ, "
+                    "lịch sử xét duyệt hoặc phản hồi AI.",
+                    "warning",
+                )
+                return redirect(url_for("user_management"))
+
+        conn.execute(
+            "DELETE FROM NguoiDung WHERE maNguoiDung = ?",
+            (ma_nguoi_dung,),
+        )
+        conn.commit()
+
+        flash("Đã xóa tài khoản người dùng.", "success")
+
+    except Exception:
+        conn.rollback()
+        app.logger.exception("Không thể xóa tài khoản")
+        flash(
+            "Không thể xóa tài khoản. "
+            "Vui lòng kiểm tra dữ liệu liên quan.",
+            "danger",
+        )
+
+    finally:
+        conn.close()
+
+    return redirect(url_for("user_management"))
+@app.route("/tai-khoan", methods=["GET", "POST"])
+@login_required
+def account_profile():
+    conn = get_db_connection()
+
+    try:
+        row = conn.execute(
+            """
+            SELECT maNguoiDung, hoTen, email, vaiTro,
+                   donViCongTac, hocHamHocVi
+            FROM NguoiDung
+            WHERE maNguoiDung = ?
+            """,
+            (session["user_id"],),
+        ).fetchone()
+
+        if row is None:
+            session.clear()
+            flash("Tài khoản không tồn tại.", "warning")
+            return redirect(url_for("login"))
+
+        user = dict(row)
+
+        rows = conn.execute(
+            """
+            SELECT maHoSo, tieuDe, namCongBo, trangThai
+            FROM HoSoKHCN
+            WHERE maNguoiNop = ? AND isDeleted = 0
+            ORDER BY maHoSo DESC
+            """,
+            (session["user_id"],),
+        ).fetchall()
+        my_records = [dict(r) for r in rows]
+        stats = {"total": len(my_records), "pending": 0, "reviewing": 0,
+                 "approved": 0, "rejected": 0, "revision": 0}
+        status_keys = {"Chờ xét duyệt": "pending", "Đang xét duyệt": "reviewing",
+                       "Đã duyệt": "approved", "Từ chối": "rejected",
+                       "Yêu cầu bổ sung": "revision"}
+        for record in my_records:
+            key = status_keys.get(record["trangThai"])
+            if key:
+                stats[key] += 1
+
+        if request.method == "POST":
+            ho_ten = request.form.get("hoTen", "").strip()
+            don_vi = request.form.get("donViCongTac", "").strip()
+            hoc_vi = request.form.get("hocHamHocVi", "").strip()
+
+            # Giữ lại nội dung đã nhập nếu kiểm tra không đạt.
+            user.update({
+                "hoTen": ho_ten,
+                "donViCongTac": don_vi,
+                "hocHamHocVi": hoc_vi,
+            })
+
+            error = None
+
+            if not ho_ten or not don_vi:
+                error = "Vui lòng nhập họ tên và đơn vị công tác."
+            elif len(ho_ten) > 100:
+                error = "Họ tên không được vượt quá 100 ký tự."
+            elif len(don_vi) > 200:
+                error = "Đơn vị công tác không được vượt quá 200 ký tự."
+            elif len(hoc_vi) > 50:
+                error = "Học hàm/học vị không được vượt quá 50 ký tự."
+
+            if error:
+                flash(error, "danger")
+                return render_template("account_profile.html", user=user, my_records=my_records, stats=stats)
+
+            try:
+                conn.execute(
+                    """
+                    UPDATE NguoiDung
+                    SET hoTen = ?, donViCongTac = ?, hocHamHocVi = ?
+                    WHERE maNguoiDung = ?
+                    """,
+                    (ho_ten, don_vi, hoc_vi, session["user_id"]),
+                )
+                conn.commit()
+
+            except Exception:
+                conn.rollback()
+                app.logger.exception("Lỗi cập nhật thông tin tài khoản")
+                flash(
+                    "Không thể cập nhật thông tin. Vui lòng thử lại.",
+                    "danger",
+                )
+                return render_template("account_profile.html", user=user, my_records=my_records, stats=stats)
+
+            # Cập nhật ngay tên và đơn vị trên thanh menu.
+            session["ho_ten"] = ho_ten
+            session["don_vi"] = don_vi
+            session["hoc_vi"] = hoc_vi
+
+            flash("Cập nhật thông tin tài khoản thành công.", "success")
+            return redirect(url_for("account_profile"))
+
+        return render_template("account_profile.html", user=user, my_records=my_records, stats=stats)
+
+    finally:
+        conn.close()
+
+
+def notify_staff(conn, roles, kind, text, ma_ho_so=""):
+    """Thông báo tới các tài khoản đang hoạt động thuộc vai trò nhận."""
+    placeholders = ", ".join("?" for _ in roles)
+    recipients = conn.execute(
+        f"SELECT maNguoiDung FROM NguoiDung WHERE trangThai = 1 AND vaiTro IN ({placeholders})",
+        tuple(roles),
+    ).fetchall()
+    created_at = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M:%S")
+    for recipient in recipients:
+        conn.execute(
+            """INSERT INTO ThongBao (maNguoiNhan, maHoSo, noiDung, ngayTao, loaiThongBao)
+               VALUES (?, ?, ?, ?, ?)""",
+            (recipient["maNguoiDung"], ma_ho_so, text, created_at, kind),
+        )
+
+def create_status_notification(conn, ma_ho_so, old_status, new_status, opinion=""):
+    """Ghi thông báo trong cùng transaction với cập nhật hồ sơ."""
+    if old_status == new_status:
+        return
+    record = conn.execute(
+        "SELECT maNguoiNop, tieuDe FROM HoSoKHCN WHERE maHoSo = ? AND isDeleted = 0",
+        (ma_ho_so,),
+    ).fetchone()
+    if record is None:
+        return
+    labels = {"Đã duyệt": "đã được phê duyệt", "Từ chối": "bị từ chối",
+              "Yêu cầu bổ sung": "cần bổ sung thông tin", "Đang xét duyệt": "đang được xét duyệt",
+              "Chờ xét duyệt": "đang chờ xét duyệt"}
+    text = f"Hồ sơ {ma_ho_so} — {record['tieuDe']}: {labels.get(new_status, new_status)}."
+    if opinion:
+        text += f"\nÝ kiến xét duyệt: {opinion}"
+    conn.execute(
+        "INSERT INTO ThongBao (maNguoiNhan, maHoSo, noiDung, ngayTao) VALUES (?, ?, ?, ?)",
+        (record["maNguoiNop"], ma_ho_so, text, datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M:%S")),
+    )
+
+
+@app.context_processor
+def inject_notifications():
+    if "user_id" not in session:
+        return {"notification_unread": 0}
+    if "notification_csrf" not in session:
+        session["notification_csrf"] = secrets.token_urlsafe(32)
+    conn = get_db_connection()
+    try:
+        row = conn.execute(
+            "SELECT COUNT(*) AS total FROM ThongBao WHERE maNguoiNhan = ? AND daDoc = 0",
+            (session["user_id"],),
+        ).fetchone()
+        return {"notification_unread": row["total"]}
+    finally:
+        conn.close()
+
+
+def check_notification_csrf():
+    expected = session.get("notification_csrf", "")
+    supplied = request.form.get("csrf_token", "")
+    if not expected or not secrets.compare_digest(expected, supplied):
+        abort(400)
+
+
+@app.route("/thong-bao")
+@login_required
+def notifications():
+    page = max(1, request.args.get("page", 1, type=int))
+    conn = get_db_connection()
+    try:
+        total = conn.execute(
+            "SELECT COUNT(*) AS total FROM ThongBao WHERE maNguoiNhan = ?",
+            (session["user_id"],),
+        ).fetchone()["total"]
+        pages = max(1, math.ceil(total / 20))
+        page = min(page, pages)
+        rows = conn.execute(
+            """SELECT n.*, h.isDeleted AS hoSoDaXoa
+               FROM ThongBao n LEFT JOIN HoSoKHCN h ON n.maHoSo = h.maHoSo
+               WHERE n.maNguoiNhan = ?
+               ORDER BY n.maThongBao DESC LIMIT ? OFFSET ?""",
+            (session["user_id"], 20, (page - 1) * 20),
+        ).fetchall()
+        return render_template("notifications.html", notifications=[dict(r) for r in rows], page=page, pages=pages)
+    finally:
+        conn.close()
+
+
+@app.route("/thong-bao/<int:notification_id>/mo", methods=["POST"])
+@login_required
+def open_notification(notification_id):
+    check_notification_csrf()
+    conn = get_db_connection()
+    try:
+        row = conn.execute(
+            "SELECT maHoSo, loaiThongBao FROM ThongBao WHERE maThongBao = ? AND maNguoiNhan = ?",
+            (notification_id, session["user_id"]),
+        ).fetchone()
+        if row is None:
+            abort(404)
+        kind = row["loaiThongBao"]
+        role = session.get("vai_tro")
+        if kind == "new_account" and role != "Admin":
+            abort(403)
+        if kind == "new_submission" and role not in ("Admin", "CanBo"):
+            abort(403)
+        conn.execute(
+            "UPDATE ThongBao SET daDoc = 1 WHERE maThongBao = ? AND maNguoiNhan = ?",
+            (notification_id, session["user_id"]),
+        )
+        conn.commit()
+        if kind == "new_account":
+            return redirect(url_for("user_management"))
+        if kind == "new_submission":
+            record = conn.execute(
+                "SELECT maHoSo FROM HoSoKHCN WHERE maHoSo = ? AND isDeleted = 0",
+                (row["maHoSo"],),
+            ).fetchone()
+        else:
+            record = conn.execute(
+                "SELECT maHoSo FROM HoSoKHCN WHERE maHoSo = ? AND maNguoiNop = ? AND isDeleted = 0",
+                (row["maHoSo"], session["user_id"]),
+            ).fetchone()
+        if record is None:
+            flash("Hồ sơ không còn khả dụng.", "warning")
+            return redirect(url_for("notifications"))
+        return redirect(url_for("hoso_detail", ma_ho_so=row["maHoSo"]))
+    finally:
+        conn.close()
+
+
+@app.route("/thong-bao/doc-tat-ca", methods=["POST"])
+@login_required
+def read_all_notifications():
+    check_notification_csrf()
+    conn = get_db_connection()
+    try:
+        conn.execute("UPDATE ThongBao SET daDoc = 1 WHERE maNguoiNhan = ? AND daDoc = 0", (session["user_id"],))
+        conn.commit()
+    finally:
+        conn.close()
+    return redirect(url_for("notifications"))
+
+
+def real_attachment_name(value):
+    """Tên mặc định trong dữ liệu cũ không phải một minh chứng thật."""
+    value = (value or "").strip()
+    if not value or value.casefold() == "minhchung_macdinh.pdf":
+        return None
+    return value
+
+
+def attachment_path(filename):
+    """Chỉ cho phép file nằm trực tiếp trong uploads, kể cả khi có symlink."""
+    if not filename or "/" in filename or "\\" in filename or ":" in filename:
+        return None
+    folder = os.path.realpath(app.config["UPLOAD_FOLDER"])
+    path = os.path.realpath(os.path.join(folder, filename))
+    if os.path.dirname(path) != folder or not os.path.isfile(path):
+        return None
+    return path
+
+
+@app.route("/hoso/<ma_ho_so>/tep-dinh-kem")
+@login_required
+def hoso_attachment(ma_ho_so):
+    conn = get_db_connection()
+    try:
+        row = conn.execute(
+            "SELECT maNguoiNop, fileDinhKem FROM HoSoKHCN WHERE maHoSo = ? AND isDeleted = 0",
+            (ma_ho_so,),
+        ).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        abort(404)
+    if session.get("vai_tro") not in ("Admin", "CanBo") and row["maNguoiNop"] != session["user_id"]:
+        abort(403)
+    filename = real_attachment_name(row["fileDinhKem"])
+    path = attachment_path(filename)
+    if path is None:
+        abort(404)
+    download = request.args.get("download") == "1"
+    is_pdf = filename.lower().endswith(".pdf")
+    if not download and not is_pdf:
+        abort(415)
+    if is_pdf:
+        with open(path, "rb") as stream:
+            if b"%PDF-" not in stream.read(1024):
+                abort(415)
+    response = send_file(
+        path,
+        mimetype="application/pdf" if is_pdf else "application/octet-stream",
+        as_attachment=download,
+        download_name=filename,
+        conditional=True,
+        max_age=0,
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 if __name__ == "__main__":
     init_db()

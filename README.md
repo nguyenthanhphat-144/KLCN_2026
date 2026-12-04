@@ -1,48 +1,136 @@
-# HỆ THỐNG HỖ TRỢ QUẢN LÝ HỒ SƠ KHOA HỌC CÔNG NGHỆ BẰNG PHƯƠNG PHÁP PHÂN LOẠI TỰ ĐỘNG VÀ PHÁT HIỆN BẤT THƯỜNG (CNTT-KLCN001)
+# Hệ thống Quản lý Hồ sơ Khoa học Công nghệ — Tích hợp AI
 
-Dự án Khóa luận Tốt nghiệp triển khai đầy đủ theo đề cương chính thức **`CNTT-KLCN001_BuiCongDanh.pdf`** (lộ trình **Tuần 1 đến Tuần 10**), tích hợp phân loại tự động đa mục tiêu (**Lĩnh vực** & **Loại công trình**) bằng `PyTorch` + `vinai/phobert-base` và phát hiện bất thường bằng đồ thị `NetworkX` + `Isolation Forest` + `PyTorch Autoencoder`.
-
----
-
-## 📁 Cấu trúc Thư mục Dự án
-
-1. **Báo cáo Khóa luận Tốt nghiệp & Bộ dữ liệu chuẩn 13 trường**:
-   - [`Bao_Cao_Khoa_Luan.docx`](Bao_Cao_Khoa_Luan.docx): Báo cáo Khóa luận Tốt nghiệp hoàn chỉnh được định dạng chuẩn theo mẫu `Mau bao cao_Do an_Khoa luan_2025.docx`.
-   - [`docs/Tap_Du_Lieu_Huan_Luyen_Chuan_12Truong.xlsx`](docs/Tap_Du_Lieu_Huan_Luyen_Chuan_12Truong.xlsx): Bộ dữ liệu thực nghiệm chuẩn hóa dùng chung gồm 240 mẫu (180 Train / 60 Test độc lập theo chủ đề) với đầy đủ 13 trường dữ liệu đầu vào (gồm 3 sheet: Tập dữ liệu 240 mẫu, Thống kê phân bố dữ liệu, Bảng đối sánh thực nghiệm 2 mô hình & so sánh với phân loại thủ công).
-   - [`docs/Ket_Qua_Thuc_Nghiem_So_Sanh_2_Mo_Hinh.json`](docs/Ket_Qua_Thuc_Nghiem_So_Sanh_2_Mo_Hinh.json): Kết quả thống kê thực nghiệm đo thực tế giữa `TF-IDF + LinearSVC` (`F1 = 82.26%`), `Fine-tuning PhoBERT` (`F1 = 89.92%`) và phân loại thủ công (`F1 = 73.94%`).
-
-2. **Hệ thống Sơ đồ Vẽ Trực Tiếp cho Extension Draw.io trên VS Code — `diagrams/`**:
-   *(Mở trực tiếp các tệp `.drawio` trong VS Code bằng extension **Draw.io Integration** - `hediet.vscode-drawio`)*
-   - [`diagrams/01_UseCase_NghiepVu_TongQuan.drawio`](diagrams/01_UseCase_NghiepVu_TongQuan.drawio): Sơ đồ Use-Case nghiệp vụ tổng quan.
-   - [`diagrams/02_UseCase_HeThong_ChiTiet.drawio`](diagrams/02_UseCase_HeThong_ChiTiet.drawio): Sơ đồ Use-Case hệ thống phân rã chi tiết.
-   - [`diagrams/03_Analysis_Class_Diagram_BCE.drawio`](diagrams/03_Analysis_Class_Diagram_BCE.drawio): Sơ đồ lớp phân tích Boundary - Control - Entity.
-   - [`diagrams/04_ERD_CoSoDuLieu_VatLy.drawio`](diagrams/04_ERD_CoSoDuLieu_VatLy.drawio): Sơ đồ ERD cơ sở dữ liệu vật lý.
-   - [`diagrams/05_Wireframe_GiaoDien_HeThong.drawio`](diagrams/05_Wireframe_GiaoDien_HeThong.drawio): Thiết kế Wireframe các màn hình cốt lõi của ứng dụng Web.
-   - [`diagrams/06_KienTruc_AI_PhanLoai_Va_BatThuong.drawio`](diagrams/06_KienTruc_AI_PhanLoai_Va_BatThuong.drawio): Sơ đồ kiến trúc Pipeline AI (Tiền xử lý tiếng Việt PyVi, TF-IDF+SVM, PyTorch PhoBERT Fine-tuning, NetworkX + Isolation Forest & PyTorch Autoencoder).
-
-3. **Mã nguồn Ứng dụng Web & Mô-đun Trí tuệ Nhân tạo**:
-   - [`app.py`](app.py): Ứng dụng Flask chính, định tuyến API, xác thực Session (`check_password_hash`), phân quyền RBAC (`@role_required`), CRUD hồ sơ KH&CN 13 trường (lọc theo Từ khóa, Nhóm công trình, Lĩnh vực, Loại, Tác giả, Đơn vị, Trạng thái, Cảnh báo), quản lý 4 danh mục (Thêm/Sửa/Ẩn-Hiện), quy trình xét duyệt và Feedback Loop.
-   - [`database.py`](database.py): Thiết kế CSDL `SQLite 3` (`khcn_system.db`) gồm 9 bảng chuẩn 3NF: `NguoiDung`, `LinhVuc`, `LoaiCongTrinh`, `TapChiHopLe`, `DanhMucTacGia`, `HoSoKHCN`, `LichSuXetDuyet`, `PhanHoiAI`, `ThucNghiemMoHinhAI`.
-   - [`model_benchmark.py`](model_benchmark.py): Phân hệ chạy độc lập và đối sánh công bằng 100% giữa `TF-IDF + LinearSVC` và `Fine-tuning PhoBERT` trên bộ dữ liệu 240 mẫu, kèm đối sánh với phân loại thủ công.
-   - [`ai_engine.py`](ai_engine.py): Pipeline tiền xử lý tiếng Việt (`PyVi`), suy luận phân loại đa mục tiêu (Lĩnh vực & Loại công trình) bằng `PyTorch vinai/phobert-base`, và phát hiện bất thường bằng `NetworkX + Isolation Forest + PyTorch Autoencoder (nn.Module)`.
-   - [`phobert_finetune.py`](phobert_finetune.py): Kiến trúc `PyTorch` Fine-tuning thực tế `vinai/phobert-base` (mở khóa 2 tầng Transformer trên cùng `layer 10..11` kết hợp 2 đầu phân loại `field_head` & `work_type_head`, tối ưu bằng `AdamW`, `epochs=8`, `batch_size=16`, lưu trọng số tại `models/phobert_khcn/phobert_classifier.pt`).
-   - [`reporting_service.py`](reporting_service.py): Xuất báo cáo thống kê ra định dạng Excel (`.xlsx` với `openpyxl`) và PDF hành chính (`.pdf` hỗ trợ Unicode tiếng Việt với `reportlab`).
+**Khóa luận tốt nghiệp — Mã đề tài CNTT-KLCN001**  
+Trường Đại học Công Thương TP.HCM (HUIT)  
+Giảng viên hướng dẫn: **ThS. Bùi Công Danh**
 
 ---
 
-## 🚀 Hướng dẫn Chạy Ứng dụng Web
+## Giới thiệu
 
-```powershell
-# 1. Cài đặt các thư viện cần thiết
-pip install -r requirements.txt
+Hệ thống web hỗ trợ quản lý hồ sơ khoa học công nghệ, tích hợp:
 
-# 2. Khởi chạy máy chủ Web Flask
-python app.py
+- **Phân loại tự động** lĩnh vực & nhóm công trình bằng PhoBERT và TF-IDF + SVM
+- **Phát hiện bất thường** đa tầng bằng đồ thị tri thức NetworkX, Isolation Forest và Deep Autoencoder
+- **Phân quyền RBAC** 3 vai trò: Admin, Cán bộ, Tác giả
+- **Quy trình xét duyệt** 5 trạng thái với log kiểm toán đầy đủ
+
+---
+
+## Cài đặt & Khởi chạy
+
+Xem chi tiết tại [docs/huong_dan/HUONG_DAN_CAI_DAT.md](docs/huong_dan/HUONG_DAN_CAI_DAT.md), hoặc chạy nhanh:
+
+```
+install.bat        ← Cài đặt tự động (1 lần)
+run.bat            ← Khởi chạy server
 ```
 
-Sau đó truy cập tại trình duyệt: **`http://127.0.0.1:5000`**
+Truy cập: **http://127.0.0.1:5000**
 
-### 🔑 Tài khoản Demo Phân quyền RBAC:
-- **Quản trị viên (Admin):** `admin@uni.edu.vn` / `Admin@123`
-- **Cán bộ xét duyệt (CanBo):** `canbo@uni.edu.vn` / `CanBo@123`
-- **Tác giả / Giảng viên (TacGia):** `tacgia@uni.edu.vn` / `TacGia@123`
+---
+
+## Tài khoản demo
+
+| Vai trò | Email | Mật khẩu |
+|--------|-------|----------|
+| Admin | `admin@uni.edu.vn` | `Admin@123` |
+| Cán bộ | `canbo@uni.edu.vn` | `CanBo@123` |
+| Tác giả | `tacgia@uni.edu.vn` | `TacGia@123` |
+
+---
+
+## Công nghệ sử dụng
+
+| Tầng | Công nghệ |
+|------|----------|
+| Frontend | HTML5, Bootstrap 5, Chart.js, Jinja2 |
+| Backend | Python Flask, SQLAlchemy |
+| AI / ML | PhoBERT (PyTorch), TF-IDF + SVM (Scikit-learn) |
+| Phát hiện bất thường | NetworkX, Isolation Forest, Deep Autoencoder |
+| CSDL | SQLite 3 (10 bảng, chuẩn hóa 3NF) |
+| Báo cáo | ReportLab (PDF), OpenPyXL (Excel) |
+
+---
+
+## Cấu trúc thư mục
+
+```
+CNTT-KLCN001_BuiCongDanh/
+│
+├── app.py                      ← Ứng dụng web Flask (RBAC, routing, API)
+├── ai_engine.py                ← Pipeline AI: phân loại & phát hiện bất thường
+├── database.py                 ← Khởi tạo & thao tác CSDL (10 bảng)
+├── db_config.py                ← Cấu hình tham số & trọng số rủi ro
+├── model_benchmark.py          ← Đối sánh hiệu năng PhoBERT vs SVM
+├── phobert_finetune.py         ← Fine-tune PhoBERT đa nhiệm
+├── reporting_service.py        ← Xuất báo cáo Excel & PDF
+│
+├── khcn_system.db              ← CSDL SQLite (có sẵn 35 hồ sơ thực tế chọn lọc)
+├── requirements.txt            ← Danh sách thư viện Python
+├── install.bat                 ← Script cài đặt tự động
+├── run.bat                     ← Script khởi chạy nhanh
+│
+├── templates/                  ← 13 trang giao diện HTML (Jinja2)
+├── static/                     ← CSS, JS, Bootstrap 5, Chart.js (offline)
+├── uploads/                    ← Lưu trữ file minh chứng PDF
+│
+├── models/                     ← Trọng số AI đã huấn luyện
+│   ├── phobert_khcn/           ←   PhoBERT classifier (55 MB)
+│   └── tfidf_svm/              ←   TF-IDF + SVM pipeline
+│
+├── sql/                        ← Script SQL cho 3 hệ quản trị
+│   ├── 01_SQLServer_SSMS_Database.sql
+│   ├── 02_MySQL_Workbench_XAMPP_Database.sql
+│   └── 03_SQLite_DBBrowser_Database.sql
+│
+├── diagrams/                   ← 6 sơ đồ thiết kế hệ thống (.drawio)
+├── images/                     ← 14 hình ảnh minh họa trong báo cáo
+│
+├── docs/                       ← Tài liệu khóa luận & dữ liệu thực nghiệm
+│   ├── bao_cao/                ←   Báo cáo tốt nghiệp Word (.docx), PDF (.pdf), Đề cương
+│   │   ├── CNTT-KLCN001_BuiCongDanh.docx
+│   │   ├── CNTT-KLCN001_BuiCongDanh.pdf
+│   │   ├── De_Cuong_Nhiem_Vu_Khoa_Luan.pdf
+│   │   └── Mo_Ta_Nghiep_Vu.docx
+│   ├── du_lieu/                ←   Tập dữ liệu Excel & Kết quả JSON thực nghiệm AI
+│   │   ├── Mau_Nhap_Lieu_HoSo_KHCN.xlsx
+│   │   ├── Tap_Du_Lieu_Huan_Luyen.xlsx
+│   │   └── Ket_Qua_*.json
+│   └── huong_dan/              ←   Tài liệu hướng dẫn cài đặt & kiểm thử
+│       ├── HUONG_DAN_CAI_DAT.md
+│       ├── HUONG_DAN_KIEM_THU.md
+│       └── BAO_CAO_CAP_NHAT_HE_THONG.md
+│
+└── scripts/                    ← Kịch bản kiểm thử & công cụ hệ thống
+    ├── run_all_tests.py        ←   Trình chạy nhanh toàn bộ bộ test
+    ├── tests/                  ←   7 kịch bản kiểm thử tự động độc lập
+    ├── report_builders/        ←   Bộ sinh báo cáo Word tự động theo chương
+    └── data_tools/             ←   Công cụ nạp & chuẩn hóa dữ liệu CSDL
+```
+
+---
+
+## Kiểm thử
+
+Xem chi tiết tại [docs/huong_dan/HUONG_DAN_KIEM_THU.md](docs/huong_dan/HUONG_DAN_KIEM_THU.md), hoặc chạy nhanh:
+
+```
+python scripts/run_all_tests.py
+```
+
+Kết quả: **7/7 PASS (100%)**
+
+| Mã | Nội dung | Kết quả |
+|----|---------|---------|
+| TEST-1 | Toàn vẹn CSDL | PASS |
+| TEST-2 | Pipeline AI | PASS |
+| TEST-3 | Xuất báo cáo Excel & PDF | PASS |
+| TEST-4 | Phân quyền RBAC | PASS |
+| TEST-5 | Quy trình xét duyệt 5 bước | PASS |
+| TEST-6 | Tìm kiếm & bộ lọc | PASS |
+| TEST-7 | PhoBERT pipeline | PASS |
+
+---
+
+*Khóa luận tốt nghiệp — Ngành Công nghệ Thông tin — HUIT — 2026*

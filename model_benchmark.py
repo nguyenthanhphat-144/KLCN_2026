@@ -44,12 +44,15 @@ if hasattr(sys.stdout, "reconfigure"):
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DOCS_DIR = os.path.join(BASE_DIR, "docs")
+DOCS_DATA_DIR = os.path.join(DOCS_DIR, "du_lieu") if os.path.exists(os.path.join(DOCS_DIR, "du_lieu")) else DOCS_DIR
 MODELS_DIR = os.path.join(BASE_DIR, "models")
 SVM_MODEL_DIR = os.path.join(MODELS_DIR, "tfidf_svm")
 PHOBERT_MODEL_DIR = os.path.join(MODELS_DIR, "phobert_khcn")
 
-DATASET_XLSX_PATH = os.path.join(DOCS_DIR, "Tap_Du_Lieu_Huan_Luyen_Chuan_12Truong.xlsx")
-BENCHMARK_JSON_PATH = os.path.join(DOCS_DIR, "Ket_Qua_Thuc_Nghiem_So_Sanh_2_Mo_Hinh.json")
+DATASET_XLSX_PATH = os.path.join(DOCS_DATA_DIR, "Tap_Du_Lieu_Huan_Luyen_Chuan_12Truong.xlsx")
+BENCHMARK_JSON_PATH = os.path.join(DOCS_DATA_DIR, "Ket_Qua_Thuc_Nghiem_So_Sanh_2_Mo_Hinh.json")
+if not os.path.exists(BENCHMARK_JSON_PATH):
+    BENCHMARK_JSON_PATH = os.path.join(DOCS_DIR, "Ket_Qua_Thuc_Nghiem_So_Sanh_2_Mo_Hinh.json")
 SVM_PIPELINE_PATH = os.path.join(SVM_MODEL_DIR, "svm_pipeline.joblib")
 
 FIELD_LABELS = {
